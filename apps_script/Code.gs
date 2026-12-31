@@ -1045,3 +1045,257 @@ function setup() {
   DocumentApp.create('permission check').getId();
   UrlFetchApp.fetch('https://api.github.com', { muteHttpExceptions: true });
 }
+
+// ================= PN register check (ER correction slip 27 to G&SR, 22.12.2026, SR 16.03 [iii] para 3) =================
+// The system keeps its own gate register from the recordings (tab PNCalls, filled by each check, from 26-12-2026).
+// Reviewers upload photos of the gate's written register for any dates (or "last 7 days"); a FREE-tier Gemini key reads the
+// handwritten 12 columns; every row is compared with the recording; reviewers confirm or reject each difference; confirmed ones
+// go to the "Register exceptions" report (portal only). Times within +/-5 minutes match; train numbers and PNs must match digit by digit.
+var REGCHK = 'RegChecks', REGCHK_HDR = ['check_id', 'lc', 'station', 'from', 'to', 'at', 'by_name', 'by_designation', 'by_email', 'photos', 'pages_read', 'status', 'note'];
+var REGROW = 'RegRows', REGROW_HDR = ['check_id', 'item', 'date', 'train', 'result', 'column', 'register', 'recording', 'detail', 'photo', 'conf',
+                                      'decision', 'reason', 'by_name', 'by_designation', 'by_email', 'decided_at', 'history'];
+var REG_TOL_MIN = 5;
+var REG_COLS = ['date', 'train', 'dir', 'ask_time', 'close_time', 'close_pn_sm', 'close_pn_gm', 'lv', 'open_ask_time', 'open_time', 'open_pn_gm', 'open_pn_sm'];
+var REG_COL_NAME = { date: 'Date (1)', train: 'Train No. (2)', dir: 'Up/Dn (2)', ask_time: 'Closing: asking by SM (3)', close_time: 'Closing time (4)', close_pn_sm: 'Closing PN – SM (5)',
+                     close_pn_gm: 'Closing PN – Gateman (6)', lv: 'LV indicator verified (7)', open_ask_time: 'Opening: ask by Gateman (8)', open_time: 'Opening time (9)',
+                     open_pn_gm: 'Opening PN – Gateman (10)', open_pn_sm: 'Opening PN – SM (11)' };
+
+function hm_(s) { var m = String(s || '').match(/(\d{1,2})[:.](\d{2})/); return m ? ('0' + (+m[1])).slice(-2) + ':' + m[2] : ''; }
+function mins_(s) { var h = hm_(s); return h ? +h.slice(0, 2) * 60 + +h.slice(3) : null; }
+function digits_(s) { return String(s || '').replace(/[০-৯]/g, function (c) { return '০১২৩৪৫৬৭৮৯'.indexOf(c); }).replace(/[०-९]/g, function (c) { return '०१२३४५६७८९'.indexOf(c); }).replace(/\D/g, '').replace(/^0+/, ''); }
+function lcMatch_(cellLc, lc) {
+  var a = String(cellLc || '').split(',').map(function (x) { return x.trim().toUpperCase(); }), b = String(lc).trim().toUpperCase();
+  return a.some(function (x) { return x === b || x.replace(/[A-Z\/].*$/, '') === b.replace(/[A-Z\/].*$/, '') && x.replace(/^\d+/, '').replace('/', '') === b.replace(/^\d+/, '').replace('/', ''); });
+}
+
+/** The system's register for one gate and date range, one row per train, in the 12 columns of the gate register. */
+function pnRegister_(lc, from, to) {
+  var calls = rows_('PNCalls').filter(function (r) { return r.date >= from && r.date <= to && lcMatch_(r.lc, lc); });
+  calls.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (String(a.seq) < String(b.seq) ? -1 : String(a.seq) > String(b.seq) ? 1 : 0); });
+  var out = [], open = [], day = '';
+  function flush() { open.forEach(function (r) { out.push(r); }); open = []; }
+  calls.forEach(function (c) {
+    if (c.date !== day) { flush(); day = c.date; }
+    var src = { file_id: c.file_id, recording: c.recording, time_src: c.time_src };
+    if (c.type === 'advice') {
+      open.push({ date: c.date, train: c.train, dir: c.dir, ask_time: c.time, close_time: '', close_pn_sm: c.sm_pn, close_pn_gm: '', lv: '', open_ask_time: '', open_time: '', open_pn_gm: '', open_pn_sm: '',
+                  station: c.station, lc: lc, src: [src], time_src: c.time_src });
+    } else if (c.type === 'closure') {
+      var pend = open.filter(function (r) { return !r.close_time; });
+      if (!pend.length) { pend = [{ date: c.date, train: c.train, dir: c.dir, ask_time: '', close_time: '', close_pn_sm: '', close_pn_gm: '', lv: '', open_ask_time: '', open_time: '', open_pn_gm: '', open_pn_sm: '', station: c.station, lc: lc, src: [], time_src: c.time_src }]; open = open.concat(pend); }
+      pend.forEach(function (r) { r.close_time = c.time; r.close_pn_gm = c.gm_pn; if (!r.train && c.train) r.train = c.train; if (!r.dir && c.dir) r.dir = c.dir; r.src.push(src); });
+    } else if (c.type === 'opening') {
+      if (!open.length) open.push({ date: c.date, train: '', dir: '', ask_time: '', close_time: '', close_pn_sm: '', close_pn_gm: '', lv: '', open_ask_time: '', open_time: '', open_pn_gm: '', open_pn_sm: '', station: c.station, lc: lc, src: [], time_src: c.time_src });
+      open.forEach(function (r) { r.lv = c.lv || 'not said'; r.open_ask_time = c.time; r.open_time = c.time; r.open_pn_gm = c.gm_pn; r.open_pn_sm = c.sm_pn; r.src.push(src); });
+      flush();
+    }
+  });
+  flush();
+  out.forEach(function (r, i) { r.key = r.date + '|' + (r.train || '-') + '|' + (r.close_time || r.ask_time || r.open_time || i); r.src = r.src.map(function (s) { return s.file_id; }).filter(function (v, j, a) { return a.indexOf(v) === j; }).join(','); });
+  return out;
+}
+
+/** Register page: the gate list with the last check, and (for a gate + dates) the system's register and the checks made. */
+function getPnRegister(token, lc, from, to) {
+  need_(token);
+  var checks = rows_(REGCHK), gates = rows_('Gates'), today = fmt_(new Date(), 'yyyy-MM-dd'), pnFrom = '2026-12-26';
+  var due = gates.map(function (g) {
+    var cs = checks.filter(function (c) { return String(c.lc) === String(g.lc_no) && c.status !== 'error'; });
+    var last = cs.length ? cs.map(function (c) { return isoDay_(c.to); }).sort().pop() : '';
+    var age = last ? Math.floor((new Date(today) - new Date(last)) / 86400000) : null;
+    return { lc: String(g.lc_no), station: g.station, last_check_upto: last, days: age, due: last ? age >= 7 : true };
+  });
+  var x = { gates: due, free_key: !!props_().getProperty('GEMINI_FREE_KEY'), pn_from: pnFrom, tol: REG_TOL_MIN };
+  if (lc && from && to) {
+    from = isoDay_(from); to = isoDay_(to);
+    x.register = pnRegister_(lc, from, to);
+    x.checks = checks.filter(function (c) { return String(c.lc) === String(lc) && !(isoDay_(c.to) < from || isoDay_(c.from) > to); }).reverse();
+    var ids = x.checks.map(function (c) { return c.check_id; });
+    x.items = rows_(REGROW).filter(function (r) { return ids.indexOf(r.check_id) >= 0; });
+  }
+  return x;
+}
+
+function regFolder_(checkId) {
+  var root = DriveApp.getFolderById(meta_().data_folder_id), it = root.getFoldersByName('register_photos');
+  var f = it.hasNext() ? it.next() : root.createFolder('register_photos');
+  var it2 = f.getFoldersByName(checkId); return it2.hasNext() ? it2.next() : f.createFolder(checkId);
+}
+/** Start a register check for a gate and dates. */
+function startRegCheck(token, lc, from, to, note) {
+  var u = need_(token);
+  from = isoDay_(from); to = isoDay_(to);
+  if (!lc || !/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to) || from > to) throw new Error('Choose the gate and the dates.');
+  var g = rows_('Gates').filter(function (x) { return String(x.lc_no) === String(lc); })[0];
+  var id = 'R' + Date.now();
+  appendMap_(tab_(REGCHK, REGCHK_HDR), { check_id: id, lc: lc, station: g ? g.station : '', from: from, to: to, at: now_(), by_name: u.name, by_designation: u.designation, by_email: u.email,
+                                          photos: '[]', pages_read: 0, status: 'photos', note: String(note || '') });
+  return { check_id: id };
+}
+function regCheck_(id) {
+  var sh = sheet_(REGCHK), v = sh.getDataRange().getDisplayValues(), h = v[0];
+  for (var i = 1; i < v.length; i++) if (v[i][h.indexOf('check_id')] === id) { var o = { _row: i + 1, _sh: sh }; h.forEach(function (k, j) { o[k] = v[i][j]; }); return o; }
+  throw new Error('Register check not found.');
+}
+function setRegCheck_(c, obj) { var col = colMap_(c._sh); Object.keys(obj).forEach(function (k) { c._sh.getRange(c._row, col(k)).setValue(obj[k]); c[k] = obj[k]; }); }
+
+/** Upload one photo (data URL, already reduced in the browser) of a register page. */
+function uploadRegPhoto(token, id, name, dataUrl) {
+  need_(token);
+  var c = regCheck_(id), m = String(dataUrl || '').match(/^data:(image\/[a-z]+);base64,(.+)$/);
+  if (!m) throw new Error('Not a photo.');
+  var blob = Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], String(name || 'page.jpg'));
+  var f = regFolder_(id).createFile(blob), ph = JSON.parse(c.photos || '[]'); ph.push({ id: f.getId(), name: blob.getName(), read: false });
+  setRegCheck_(c, { photos: JSON.stringify(ph) });
+  return { file_id: f.getId(), photos: ph.length };
+}
+
+var REG_PROMPT = 'This is a photo of a page of the Level Crossing gate register kept by the gateman (Indian Railways). The printed table has these columns:\n' +
+  '(1) Date, (2) Train No. (Up/Dn), Closing: (3) time asked by SM, (4) closing time, Private Nos: (5) SM, (6) Gateman, (7) Whether LV indicator is verified (Yes/No), ' +
+  'Opening: (8) time asked by Gateman, (9) opening time, Private Nos: (10) Gateman, (11) SM, (12) Signature of Gateman.\n' +
+  'Read every handwritten row exactly as written; never guess. Return JSON only: {"rows":[{"row":1,"date":"dd-mm-yyyy or as written","train":"","dir":"UP|DN|","ask_time":"HH:MM 24h","close_time":"","close_pn_sm":"","close_pn_gm":"",' +
+  '"lv":"Yes|No|","open_ask_time":"","open_time":"","open_pn_gm":"","open_pn_sm":"","signed":true,"unsure":["names of fields you could not read with certainty"]}],"page_note":"anything unusual: blank page, struck-out rows, not this register"}.\n' +
+  'A ditto mark (") or a bracket covering several rows means the same value as the row above. Write 12-hour times as 24-hour if AM/PM or the sequence makes it clear; otherwise copy them. Leave a field empty if blank.';
+
+/** Read one uploaded page with the FREE Gemini key and store its rows (compared later). */
+function readRegPhoto(token, id, fileId) {
+  need_(token);
+  var key = props_().getProperty('GEMINI_FREE_KEY');
+  if (!key) throw new Error('The free AI key is not set yet. The super-admin sets it in Settings. The photo is saved and will be read then.');
+  var c = regCheck_(id), file = DriveApp.getFileById(fileId), blob = file.getBlob();
+  var models = String(props_().getProperty('GEMINI_FREE_MODEL') || 'gemini-3.5-flash,gemini-3-flash,gemini-2.5-flash').split(','), res = null, last = '';
+  for (var i = 0; i < models.length && !res; i++) {
+    var r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + models[i].trim() + ':generateContent?key=' + encodeURIComponent(key), {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      payload: JSON.stringify({ contents: [{ parts: [{ text: REG_PROMPT }, { inline_data: { mime_type: blob.getContentType(), data: Utilities.base64Encode(blob.getBytes()) } }] }],
+                                generationConfig: { responseMimeType: 'application/json', temperature: 0 } }) });
+    var code = r.getResponseCode();
+    if (code === 200) res = JSON.parse(r.getContentText());
+    else if (code === 429) throw new Error('The free AI allowance for today is used up. The photo is saved; press "Read pages" again tomorrow.');
+    else last = code + ' ' + r.getContentText().slice(0, 200);
+  }
+  if (!res) throw new Error('The AI could not read the page (' + last + ').');
+  var txt = ((res.candidates || [])[0] || {}).content; txt = txt && txt.parts ? txt.parts.map(function (p) { return p.text || ''; }).join('') : '';
+  var data; try { data = JSON.parse(txt.replace(/^```json|```$/g, '')); } catch (e) { throw new Error('The AI answer could not be understood. Try the page again.'); }
+  var ph = JSON.parse(c.photos || '[]');
+  ph.forEach(function (p) { if (p.id === fileId) { p.read = true; p.rows = (data.rows || []).length; p.note = data.page_note || ''; } });
+  var rr = tab_('RegRead', ['check_id', 'photo', 'at', 'rows', 'note']), rv = rr.getDataRange().getValues();
+  for (var k = rv.length - 1; k >= 1; k--) if (rv[k][1] === fileId) rr.deleteRow(k + 1);   // a page read again replaces its old reading
+  rr.appendRow([id, fileId, now_(), JSON.stringify(data.rows || []), data.page_note || '']);
+  setRegCheck_(c, { photos: JSON.stringify(ph), pages_read: ph.filter(function (p) { return p.read; }).length });
+  return { rows: (data.rows || []).length, note: data.page_note || '' };
+}
+
+function regDate_(s, from, to) {   // register date as written -> yyyy-mm-dd within the checked range
+  var m = String(s || '').match(/(\d{1,2})\D+(\d{1,2})(?:\D+(\d{2,4}))?/); if (!m) return '';
+  var y = m[3] ? (m[3].length === 2 ? '20' + m[3] : m[3]) : from.slice(0, 4);
+  var iso = y + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+  return iso;
+}
+/** Compare everything read for a check with the system's register; writes one item per difference (decisions already made are kept). */
+function compareRegCheck(token, id) {
+  need_(token);
+  var c = regCheck_(id), ph = JSON.parse(c.photos || '[]'), reg = [];
+  var read = {}; rows_('RegRead').forEach(function (r) { if (r.check_id === id) read[r.photo] = r.rows; });
+  ph.forEach(function (p, pi) {
+    var raw = read[p.id]; if (!raw) return;
+    try { JSON.parse(raw).forEach(function (r) { r._photo = p.id; r._page = pi + 1; reg.push(r); }); } catch (e) {}
+  });
+  var lastDate = '';
+  reg.forEach(function (r) { var d = regDate_(r.date, c.from, c.to); if (d) lastDate = d; r._date = d || lastDate; r._train = digits_(r.train); });
+  var rec = pnRegister_(c.lc, c.from, c.to), used = {}, items = [];
+  function item(o) { items.push(o); }
+  reg.forEach(function (r) {
+    if (r._date && (r._date < c.from || r._date > c.to)) return;   // outside the checked dates
+    var best = null, bestScore = 1e9;
+    rec.forEach(function (x, i) {
+      if (used[i] || x.date !== r._date) return;
+      var score = 1e6;
+      if (r._train && digits_(x.train) === r._train) score = 0;
+      else { var a = mins_(r.close_time || r.ask_time), b = mins_(x.close_time || x.ask_time); if (a !== null && b !== null && Math.abs(a - b) <= 20) score = 100 + Math.abs(a - b); }
+      if (score < bestScore) { bestScore = score; best = i; }
+    });
+    var unsure = r.unsure || [];
+    if (best === null || bestScore >= 1e6) {
+      item({ date: r._date, train: r.train, result: 'In register, not heard', column: '', register: [r.train, r.dir, r.close_time].filter(String).join(' '), recording: '',
+             detail: 'Row ' + (r.row || '') + ' on page ' + r._page + ' has no matching call in the recordings (the clip may be missing).', photo: r._photo, conf: unsure.length ? 'check' : '' });
+      return;
+    }
+    used[best] = 1; var x = rec[best];
+    REG_COLS.forEach(function (k) {
+      if (k === 'date') return;
+      var a = r[k] == null ? '' : String(r[k]).trim(), b = x[k] == null ? '' : String(x[k]).trim(), bad = false, why = '';
+      if (/time/.test(k)) { var ma = mins_(a), mb = mins_(b); if (ma !== null && mb !== null && Math.abs(ma - mb) > REG_TOL_MIN) { bad = true; why = Math.abs(ma - mb) + ' min apart'; } if (!a && mb !== null) { bad = true; why = 'blank in register'; } }
+      else if (/pn|train/.test(k)) { var da = digits_(a), db = digits_(b); if (da && db && da !== db) { bad = true; why = 'different number'; } if (!da && db) { bad = true; why = 'blank in register'; } }
+      else if (k === 'lv') { if (/^y/i.test(a) && b && !/^yes/i.test(b)) { bad = true; why = 'register says Yes; on the recording the gateman did not confirm that all trains passed'; } if (!a && b) { bad = true; why = 'blank in register'; } }
+      else if (k === 'dir') { if (a && b && a.toUpperCase().slice(0, 2) !== b.toUpperCase().slice(0, 2)) { bad = true; why = 'different line'; } }
+      if (bad) item({ date: x.date, train: x.train || r.train, result: 'Differs', column: REG_COL_NAME[k], register: a || '(blank)', recording: b, detail: why, photo: r._photo,
+                      conf: unsure.indexOf(k) >= 0 ? 'check' : '' });
+    });
+    if (r.signed === false) item({ date: x.date, train: x.train, result: 'Differs', column: 'Signature of Gateman (12)', register: '(not signed)', recording: '', detail: 'row not signed', photo: r._photo, conf: '' });
+  });
+  rec.forEach(function (x, i) {
+    if (used[i]) return;
+    item({ date: x.date, train: x.train, result: 'Heard, not in register', column: '', register: '', recording: [x.train, x.dir, x.close_time || x.ask_time].filter(String).join(' '),
+           detail: 'Closure / opening heard on the recordings but no row in the register photos.', photo: '', conf: '' });
+  });
+  // keep earlier decisions on the same item
+  var sh = tab_(REGROW, REGROW_HDR), all = rows_(REGROW), old = {}, keep = [];
+  all.forEach(function (r) { if (r.check_id === id) old[r.item] = r; else keep.push(r); });
+  items.forEach(function (it) {
+    it.check_id = id; it.item = [it.date, it.train || '-', it.result, it.column].join('|');
+    var o = old[it.item]; ['decision', 'reason', 'by_name', 'by_designation', 'by_email', 'decided_at', 'history'].forEach(function (k) { it[k] = o ? o[k] : ''; });
+  });
+  Object.keys(old).forEach(function (k) { var o = old[k]; if (o.result === 'Manual' || (o.decision && !items.some(function (it) { return it.item === k; }))) items.push(o); });
+  var hdr = REGROW_HDR, out = keep.concat(items).map(function (r) { return hdr.map(function (k) { return r[k] == null ? '' : r[k]; }); });
+  sh.getRange(2, 1, Math.max(sh.getLastRow() - 1, 1), hdr.length).clearContent();
+  if (out.length) sh.getRange(2, 1, out.length, hdr.length).setValues(out);
+  setRegCheck_(c, { status: 'compared' });
+  return { items: items.length, register_rows: reg.length, recorded_rows: rec.length };
+}
+
+/** Reviewer decision on one difference: confirmed / rejected (a decision is changed only by someone else, with a reason). */
+function decideRegItem(token, id, item, decision, reason) {
+  var u = need_(token); reason = String(reason || '').trim();
+  if (['confirmed', 'rejected'].indexOf(decision) < 0) throw new Error('Choose confirm or reject.');
+  if (decision === 'rejected' && reason.length < 3) throw new Error('Give the reason.');
+  var sh = sheet_(REGROW), v = sh.getDataRange().getDisplayValues(), h = v[0], col = colMap_(sh), row = -1;
+  for (var i = 1; i < v.length; i++) if (v[i][h.indexOf('check_id')] === id && v[i][h.indexOf('item')] === item) row = i + 1;
+  if (row < 0) throw new Error('Item not found. Open the check again.');
+  var prev = v[row - 1][h.indexOf('decision')], by = v[row - 1][h.indexOf('by_email')];
+  if (prev && by === u.email) throw new Error('You already decided this item; another reviewer can override it with a reason.');
+  if (prev && reason.length < 5) throw new Error('This item was already decided. Give the reason for the override.');
+  var hist = v[row - 1][h.indexOf('history')]; hist = (hist ? hist + ' | ' : '') + (prev ? prev + ' by ' + v[row - 1][h.indexOf('by_name')] + ' -> ' : '') + decision + ' by ' + u.name + ' ' + now_();
+  [['decision', decision], ['reason', reason], ['by_name', u.name], ['by_designation', u.designation], ['by_email', u.email], ['decided_at', now_()], ['history', hist]].forEach(function (p) { sh.getRange(row, col(p[0])).setValue(p[1]); });
+  return { ok: true };
+}
+/** Reviewer adds a difference by hand (e.g. a page the AI could not read). */
+function addRegItem(token, id, date, train, column, register, recording, detail) {
+  var u = need_(token); regCheck_(id);
+  if (!date || !column) throw new Error('Give the date and the column.');
+  var it = { check_id: id, date: isoDay_(date), train: train || '', result: 'Manual', column: column, register: register || '', recording: recording || '', detail: detail || '', photo: '', conf: '',
+             decision: 'confirmed', reason: 'entered by reviewer', by_name: u.name, by_designation: u.designation, by_email: u.email, decided_at: now_(), history: 'entered by ' + u.name + ' ' + now_() };
+  it.item = [it.date, it.train || '-', 'Manual', column, Date.now()].join('|');
+  appendMap_(tab_(REGROW, REGROW_HDR), it); return { ok: true };
+}
+/** Register exceptions report (portal only): confirmed differences in a date range. */
+function getRegExceptions(token, from, to) {
+  need_(token); from = isoDay_(from); to = isoDay_(to);
+  var checks = {}; rows_(REGCHK).forEach(function (c) { checks[c.check_id] = c; });
+  return rows_(REGROW).filter(function (r) { return r.decision === 'confirmed' && r.date >= from && r.date <= to; }).map(function (r) {
+    var c = checks[r.check_id] || {}; r.lc = c.lc; r.station = c.station; r.checked_by = c.by_name; r.checked_at = c.at; return r; })
+    .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (a.station < b.station ? -1 : 1); });
+}
+function getRegPhoto(token, fileId) {
+  need_(token); var b = DriveApp.getFileById(fileId).getBlob();
+  return 'data:' + b.getContentType() + ';base64,' + Utilities.base64Encode(b.getBytes());
+}
+/** Super-admin: the free Gemini key used only for reading register photos (never shown back). */
+function setFreeAiKey(token, key) {
+  var u = need_(token, 'super'); key = String(key || '').trim();
+  if (!key) { props_().deleteProperty('GEMINI_FREE_KEY'); return { set: false }; }
+  if (!/^[A-Za-z0-9_\-]{30,60}$/.test(key)) throw new Error('That does not look like a Gemini API key.');
+  props_().setProperty('GEMINI_FREE_KEY', key);
+  logLogin_('free AI key set', u.email, u.name, 'register-photo reading key changed', '');
+  return { set: true };
+}
