@@ -9,7 +9,7 @@ import sys, re, json, datetime, pathlib, tempfile, subprocess, argparse, traceba
 from common import *
 import gstore
 from drive_sync import walk, AUDIO_EXT, safe_name, date_of
-from evaluate import evaluate_file, SOP2_DEFAULT, SOP3_DEFAULT
+from evaluate import evaluate_file, SOP2_DEFAULT, SOP3_DEFAULT, DIGIT_MAP
 
 IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
 RULE = {r["id"]: r for r in RULES["rules"]}
@@ -19,6 +19,7 @@ EXC_HDR = ["key", "date", "station", "lc", "train", "call_type", "call_start", "
            "reason_cat", "auto_fix", "sample_check", "withdrawn_at", "gate_spoken"]
 REVIEW_COLS = ["decision", "reviewer", "reviewer_designation", "reviewer_email", "reviewed_at", "review_note", "override_count", "override_reason", "reason_cat",
                "auto_fix", "sample_check"]
+PN_HDR = ["file_id", "call_id", "date", "station", "lc", "recording", "seq", "time", "time_src", "type", "train", "dir", "sm_pn", "gm_pn", "lv"]
 CALL_HDR = ["file_id", "call_id", "date", "station", "lc", "recording", "type", "start", "end", "verdict", "train", "summary", "utterances", "checklist", "gate_spoken", "type_ai", "corrected_by", "checked_at"]
 AUDIO_COLS = ["audio_decision", "audio_reviewer", "audio_designation", "audio_email", "audio_reviewed_at"]
 FILE_HDR = ["file_id", "date", "station", "gates", "recording", "drive_id", "uploaded_at", "duration_s", "calls", "pass", "fail", "needs_listening",
@@ -288,6 +289,54 @@ def unmatched_rows(listing, index, now):
                         "gates": ", ".join(r.get("gates") or []), "problem": ", ".join(prob)})
     return sorted(out, key=lambda r: r["uploaded_at"], reverse=True)
 
+def clip_start(name, day):
+    """Recording start time from the S&T file name (e.g. TKP000_20261230_050722_..., MGAE261230001952, ... 261226002202.wav); None if absent."""
+    name = str(name or ""); day = str(day or "")
+    for m in re.finditer(r"(?<!\d)(20\d{6})[_\-\s]?(\d{6})(?!\d)|(?<!\d)(\d{6})(\d{6})(?!\d)", name):
+        ymd = m.group(1) or ("20" + m.group(3)); hms = m.group(2) or m.group(4)
+        try:
+            dt = datetime.datetime.strptime(ymd + hms, "%Y%m%d%H%M%S")
+        except ValueError:
+            continue
+        if not day or dt.strftime("%Y-%m-%d") == day: return dt
+    return None
+
+def _offset(t):
+    try:
+        p = [int(x) for x in str(t).split(":")]
+        return p[0] * 60 + p[1] if len(p) == 2 else p[0] * 3600 + p[1] * 60 + p[2]
+    except Exception:
+        return None
+
+def _spoken_hm(s):
+    m = re.search(r"(\d{1,2})[:.](\d{2})", str(s or ""))
+    return f"{int(m.group(1)):02d}:{m.group(2)}" if m and int(m.group(1)) < 24 and int(m.group(2)) < 60 else ""
+
+def pn_rows(d):
+    """One row per call with what the gate register needs (SR 16.03 [iii], ER correction slip 27 of 22.12.2026): clock time, train, line, PNs, LV."""
+    name = d.get("drive_name") or pathlib.Path(d.get("src", "")).name
+    t0 = clip_start(name, d.get("date")); out = []
+    gates = [g for g in (d.get("gates") or []) if g]
+    for c in d.get("calls", []):
+        x = c.get("extracted") or {}; v = c.get("verified") or {}; off = _offset(c.get("start"))
+        if t0 and off is not None: tm, src = (t0 + datetime.timedelta(seconds=off)).strftime("%H:%M"), "file name"
+        else:
+            tm = _spoken_hm(x.get("time_SM") if c.get("type") == "advice" else x.get("time_GM")) or _spoken_hm(x.get("time_SM") or x.get("time_GM"))
+            src = "spoken" if tm else ""
+        num = lambda k: re.sub(r"\D", "", str(x.get(k) or "").translate(DIGIT_MAP)).lstrip("0")
+        lv = ""
+        if c.get("type") == "opening":
+            f = next((f for f in c.get("findings", []) if f.get("rule_id") == "T6"), None)
+            lv = "" if not f else ("Yes" if f["status"] == "ok" else "No" if f["status"] in ("breach", "observation") else "?")
+        dirn = str(x.get("direction_SM") or x.get("line_SM") or x.get("direction_GM") or x.get("line_GM") or "").upper()
+        dirn = "UP" if dirn.startswith("UP") else "DN" if dirn.startswith(("DN", "DOWN")) else dirn
+        out.append({"file_id": d["file_id"], "call_id": c["call_id"], "date": d.get("date"), "station": d.get("station"),
+                    "lc": c.get("gate_mentioned") or (gates[0] if len(gates) == 1 else ", ".join(gates)), "recording": name,
+                    "seq": (t0.strftime("%H%M%S") if t0 else "") + f"-{off if off is not None else 0:05d}", "time": tm, "time_src": src,
+                    "type": c.get("type") or "other", "train": v.get("sm_train_no") or v.get("gm_train_no") or "", "dir": dirn,
+                    "sm_pn": num("pn_SM_given"), "gm_pn": num("pn_GM_given"), "lv": lv})
+    return out
+
 def call_rows(d, checked=""):
     return [{"file_id": d["file_id"], "call_id": c["call_id"], "date": d.get("date"), "station": d.get("station"),
              "lc": ", ".join(d.get("gates") or []) or c.get("gate_mentioned") or "", "gate_spoken": c.get("gate_mentioned") or "", "recording": d.get("drive_name") or pathlib.Path(d["src"]).name,
@@ -314,7 +363,7 @@ def main():
     ap.add_argument("--force", action="store_true", help="re-transcribe clips of --dates even if already done")
     a = ap.parse_args()
     now = datetime.datetime.now(IST); I = gstore.ids(); sid = gstore.spreadsheet_id()
-    gstore.ensure_tabs(sid, ["Exceptions", "Calls", "Files", "Upload position", "Gate x day", "Meta", "Uploads", "Gates", "Learned", "Corrections", "Unmatched", "SOP"])
+    gstore.ensure_tabs(sid, ["Exceptions", "Calls", "Files", "Upload position", "Gate x day", "Meta", "Uploads", "Gates", "Learned", "Corrections", "Unmatched", "SOP", "PNCalls"])
     corr = gstore.read_tab(sid, "Corrections")
     global SOP_TABLE, ASSIGN
     SOP_TABLE = load_sop(gstore.read_tab(sid, "SOP")); ASSIGN = load_assign(corr)
@@ -491,6 +540,12 @@ def main():
             calls = [r for r in gstore.read_tab(sid, "Calls") if r.get("file_id") not in done_ids]
             for d, _ in processed: calls += call_rows(d, f"{now:%Y-%m-%d %H:%M:%S}")
             gstore.write_tab(sid, "Calls", CALL_HDR, sorted(calls, key=lambda r: (r.get("date") or "", r["file_id"], r["call_id"]), reverse=True))
+            # PN record for the register check (from the date set in settings: SOP 3 / ER correction slip 27)
+            pn_from = str(SETTINGS.get("pn_register_from", "2026-12-26"))
+            pns = [r for r in gstore.read_tab(sid, "PNCalls") if r.get("file_id") not in done_ids]
+            for d, _ in processed:
+                if str(d.get("date") or "") >= pn_from: pns += pn_rows(d)
+            gstore.write_tab(sid, "PNCalls", PN_HDR, sorted(pns, key=lambda r: (r.get("date") or "", r.get("lc") or "", r.get("seq") or "")))
             old_files = gstore.read_tab(sid, "Files"); aud = {r.get("drive_id"): r for r in old_files}
             frows = [r for r in old_files if r.get("file_id") not in done_ids]
             for d, meta in processed:

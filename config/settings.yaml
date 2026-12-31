@@ -1,5 +1,6 @@
 drive_folder_id: ""        # S&T voice-logger folder: kept in the private register sheet (tab Config, key source_folder_id), never in the code
-audio_keep_days: 120        # our mp3 copies of clips with no flagged item are removed after this many days (the original stays in the S&T folder)
+audio_keep_days: 120
+pn_register_from: "2026-12-26"   # PN record for the weekly gate-register check starts from this recording date        # our mp3 copies of clips with no flagged item are removed after this many days (the original stays in the S&T folder)
 inbox: inbox            # local folder for manually downloaded clips/zips (relative to lc_audit)
 gemini_models: [gemini-3.5-flash, gemini-3.5-flash-lite, gemini-3.1-flash-lite]   # first = preferred; enable billing later for 3.5-flash
 process_from: 2026-11     # Drive files in month folders before this are listed for coverage but not transcribed
