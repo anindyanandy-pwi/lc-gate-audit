@@ -1,0 +1,15 @@
+# never commit secrets or data
+keys.env
+config/token.json
+config/credentials.json
+credentials.json
+config/_oauth_pending.json
+data/
+reports/
+bench/
+.venv/
+__pycache__/
+*.pyc
+*.wav
+*.mp3
+*.mp4

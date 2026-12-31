@@ -1,0 +1,306 @@
+# SOP rules for Station Master (SM) <-> LC Gateman (GM) communication, Howrah division.
+# Edit freely. severity: breach | observation | info   (only 'breach' counts in pass/fail)
+# enabled: false switches a rule off without deleting it.
+
+version: 1
+call_types:
+  advice:   "SM informs GM that a train is coming and asks for the gate to be closed"
+  closure:  "GM calls back after closing the boom to confirm gate closed"
+  opening:  "Permission / information to open the gate after the train has passed"
+  other:    "Any other talk (testing, enquiry, chatter)"
+
+required_items:            # the items that must be stated and repeated (see item_checks for which are demanded)
+  train_number: "5-digit train number (goods trains may have a 5-digit number too). Must match digit-for-digit."
+  train_name:   "Name/type of train (e.g. Katwa-Burdwan Local, Ganadevta Express, goods/malgadi). Local-language variants and abbreviations are acceptable. Not mandatory (decision 12-11-2026): a miss is noted as an observation only."
+  direction:    "UP or DOWN (direction of the train)."
+  line:         "Line = direction. Stating UP/DOWN satisfies both direction and line (decision 10-11-2026)."
+
+item_checks:               # true = demanded (a miss is a breach); observation = noted only, not counted; false = not checked at all
+  train_number: true
+  train_name: observation   # not mandatory (decision 12-11-2026)
+  direction: true
+  line: false        # line is satisfied by UP/DOWN direction
+
+rules:
+  - id: A1
+    title: "SM did not give complete train details"
+    call: advice
+    who: SM
+    text: "SM states the train number and direction (UP/DN)."
+    severity: breach
+    enabled: true
+    check: all_four_stated_by_SM
+
+  - id: A2
+    title: "Gateman did not repeat the train details"
+    call: advice
+    who: GM
+    text: "GM repeats the train number (digit-for-digit) and direction (UP/DN)."
+    severity: breach
+    enabled: true
+    check: all_four_repeated_by_GM
+
+  - id: A3
+    title: "Private numbers not exchanged / not repeated back (advice)"
+    call: advice
+    who: both
+    text: "Private numbers exchanged and each repeated back by the other party (e.g. SM: 60 / GM: 60 ka 27 / SM: 27)."
+    severity: breach
+    enabled: true
+    check: pn_exchange_two_way
+
+  - id: C1
+    title: "Gateman's 'gate closed' message incomplete"
+    call: closure
+    who: GM
+    text: "GM states 'gate closed' (gate band / গেট বন্ধ) with the train number and direction (UP/DN)."
+    severity: breach
+    enabled: true
+    check: gate_closed_with_all_four_by_GM
+
+  - id: C2
+    title: "SM did not acknowledge the gate closure"
+    call: closure
+    who: SM
+    text: "SM acknowledges the closure verbatim (repeats the train number and 'gate closed')."
+    severity: breach
+    enabled: true
+    check: closure_acknowledged_by_SM
+
+  - id: C3
+    title: "Private numbers not exchanged / not repeated back (closure)"
+    call: closure
+    who: both
+    text: "Private numbers exchanged again for the closure, each repeated back by the other party."
+    severity: breach
+    enabled: true
+    check: pn_exchange_two_way
+
+  - id: C4
+    title: "No gate-closure call found for this train"
+    call: closure
+    who: GM
+    text: "Closure call exists for every advice call (gate closure was confirmed at all)."
+    severity: breach
+    enabled: true
+    check: closure_call_present
+
+  - id: N1
+    title: "Train name not stated / not repeated (not counted)"
+    call: advice_closure
+    who: both
+    text: "Train name is not mandatory. A miss is noted for information only; it is not a breach and is not in the letter or PDF."
+    severity: observation
+    enabled: true
+    check: train_name_noted
+
+  - id: O1
+    title: "Gate opening communicated"
+    call: opening
+    who: both
+    text: "Gate opening: no PN needed. Record only that opening was communicated."
+    severity: info
+    enabled: true
+    check: opening_noted
+
+  - id: G1
+    title: "Gate / station not identified"
+    call: any
+    who: both
+    text: "Identity: parties identify the gate number / station at the start of the call."
+    severity: observation
+    enabled: true
+    check: identity_stated
+
+  - id: G2
+    title: "Time not stated"
+    call: any
+    who: both
+    text: "Time of the message is stated and repeated."
+    severity: observation
+    enabled: true
+    check: time_stated
+
+  - id: G3
+    title: "Unrelated talk / indiscipline"
+    call: any
+    who: both
+    text: "No unrelated chatter, casual talk or abusive language during the exchange."
+    severity: observation
+    enabled: true
+    check: discipline
+
+  - id: G4
+    title: "Unclear communication"
+    call: any
+    who: both
+    text: "Message is clear and unambiguous; no 'kya?', repeated 'hello', or long pauses indicating poor audibility."
+    severity: observation
+    enabled: true
+    check: clarity
+
+  - id: G5
+    title: "Gate did not get the full message"
+    call: any
+    who: both
+    text: "Where one SM handles several gates, each gate gets the full message (not just a PN exchange after the first gate)."
+    severity: breach
+    enabled: true
+    check: each_gate_full_message
+
+  # ---------------- SOP version 2 (new SOP, decided 18-11-2026; in force from the date saved in the portal) ----------------
+  - id: S1
+    sop: 2
+    title: "SM did not give the train details (information call)"
+    call: advice
+    who: SM
+    text: "SM relays the full train number, the line (UP/DN or line name) and the time to the gateman. Train number not required for goods / non-scheduled trains."
+    severity: breach
+    enabled: true
+    check: sm_number_line_time
+
+  - id: S2
+    sop: 2
+    title: "Private numbers not exchanged / not repeated back exactly (information call)"
+    call: advice
+    who: both
+    text: "Both give their private number and each repeats the other's number exactly."
+    severity: breach
+    enabled: true
+    check: pn_exact
+
+  - id: S3
+    sop: 2
+    title: "Gateman did not give the train details (confirmation call)"
+    call: closure
+    who: GM
+    text: "Gateman relays the full train number, the line (UP/DN or line name) and the time to the SM. Train number not required for goods / non-scheduled trains."
+    severity: breach
+    enabled: true
+    check: gm_number_line_time
+
+  - id: S4
+    sop: 2
+    title: "Private numbers not exchanged / not repeated back exactly (confirmation call)"
+    call: closure
+    who: both
+    text: "Both give their private number and each repeats the other's number exactly."
+    severity: breach
+    enabled: true
+    check: pn_exact
+
+  - id: S5
+    sop: 2
+    title: "Private numbers not exchanged / not repeated back exactly (other call)"
+    call: opening_other
+    who: both
+    text: "In every call (gate opening and any other call too) both give their private number and each repeats the other's number exactly."
+    severity: breach
+    enabled: true
+    check: pn_exact
+
+  # ---------------- SOP version 3: Railway Board letter 2026/TT-IV/12/7 dt 10.11.2026 (Sr DOM/HWH letter dt 16.12.2026); in force from the date approved in the portal (26-12-2026) ----------------
+  # Severity of each item (Required = breach, Noted = not counted, Off) is set in the portal; the severity here is only the default.
+  - id: T1
+    sop: 3
+    title: "SM did not give the train details (closing - information call)"
+    call: advice
+    who: SM
+    text: "For closure of the gate the SM informs the gateman about the train: train number and line / direction (UP/DN). Train number not required for goods / non-scheduled trains."
+    severity: breach
+    enabled: true
+    check: sm_number_line
+
+  - id: T2
+    sop: 3
+    title: "SM did not give a private number (closing - information call)"
+    call: advice
+    who: SM
+    text: "The SM's information to the gateman is supported by a private number."
+    severity: breach
+    enabled: true
+    check: sm_pn
+
+  - id: T3
+    sop: 3
+    title: "Private number not said back (noted)"
+    call: any
+    who: both
+    text: "Each private number given is said back by the other party with the same digits (good practice; noted, not counted)."
+    severity: observation
+    enabled: true
+    check: pn_repeat
+
+  - id: T4
+    sop: 3
+    title: "Gateman did not report the gate closed (closing - confirmation call)"
+    call: closure
+    who: GM
+    text: "After closing the gate against road traffic the gateman informs the SM that the gate is closed."
+    severity: breach
+    enabled: true
+    check: gm_gate_closed
+
+  - id: T5
+    sop: 3
+    title: "Gateman did not give a private number (closing - confirmation call)"
+    call: closure
+    who: GM
+    text: "The gateman's report of the gate closure is supported by a private number."
+    severity: breach
+    enabled: true
+    check: gm_pn
+
+  - id: T6
+    sop: 3
+    title: "Opening asked without confirming all trains passed"
+    call: opening
+    who: GM
+    text: "Before asking to open, the gateman ensures and tells the SM that all trains for which private numbers were exchanged have passed completely (tail board / tail lamp on the last vehicle)."
+    severity: breach
+    enabled: true
+    check: gm_trains_passed
+
+  - id: T7
+    sop: 3
+    title: "Private numbers not given by both (gate opening)"
+    call: opening
+    who: both
+    text: "The gateman asks for authorisation to open by giving a private number, and the SM authorises the opening by giving a private number."
+    severity: breach
+    enabled: true
+    check: opening_pns
+
+  - id: T8
+    sop: 3
+    title: "Private numbers not given by both (other call)"
+    call: other
+    who: both
+    text: "In any other call both give their private number."
+    severity: breach
+    enabled: true
+    check: pn_other
+
+  - id: T9
+    sop: 3
+    title: "Gate may have been opened without permission"
+    call: closure
+    who: GM
+    text: "A normally-open gate was reported closed twice with no opening permission call between: the gate must be opened only after authorisation from the SM with a private number."
+    severity: breach
+    enabled: true
+    check: opened_without_permission
+
+  - id: T10
+    sop: 3
+    title: "Other train details not given (noted)"
+    call: any
+    who: both
+    text: "Details not demanded by the SOP but noted: time in the information call; train number, line and time in the confirmation call."
+    severity: observation
+    enabled: true
+    check: noted_details
+
+scoring:
+  pass_if_no: [breach]          # a call passes if it has no finding of these severities
+  confidence_threshold: 0.6     # findings below this go to 'Needs listening' instead of 'Confirmed'

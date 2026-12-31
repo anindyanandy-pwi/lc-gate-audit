@@ -1,0 +1,11 @@
+station,token,lc_no,basis
+TKP,GATE4,8,"calls open with '8 number' (10-11-2026 sample, 4 files)"
+TKP,GATE2,5,"party line: SM calls '5 number' and '6 number' on same call"
+TKP,GATE2,6,"party line: SM calls '5 number' and '6 number' on same call"
+TKP,GATE6,6,"one file says '6 number' - low confidence, confirm"
+RPH,GATE4,29,"party line: 29/30/31 all called in one call"
+RPH,GATE4,30,
+RPH,GATE4,31,
+RPH,GATE5,29,"party line: 29/30/31 all called in one call"
+RPH,GATE5,30,
+RPH,GATE5,31,

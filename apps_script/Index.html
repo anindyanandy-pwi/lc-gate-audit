@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+  :root{--red:#b91c1c;--redbg:#fef2f2;--green:#15803d;--greenbg:#f0fdf4;--amber:#b45309;--amberbg:#fffbeb;--blue:#1d4ed8;--bluebg:#eff6ff;
+        --bg:#f4f5f7;--card:#fff;--line:#e3e5e8;--mut:#6b7280;--txt:#1f2937}
+  *{box-sizing:border-box} body{margin:0;font-family:'Segoe UI','Nirmala UI','Noto Sans Devanagari','Noto Sans Bengali',Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:15px}
+  header{background:#1f2937;color:#fff;padding:8px 14px;position:sticky;top:0;z-index:20}
+  .hrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  header h1{font-size:16px;margin:0} header .sub{font-size:12px;color:#cbd5e1}
+  .who{font-size:12px;color:#e5e7eb} .who a{color:#93c5fd;cursor:pointer;margin-left:8px}
+  nav{display:flex;gap:4px;margin-top:7px;flex-wrap:wrap} nav button{background:#374151;color:#e5e7eb;border:0;border-radius:6px;padding:6px 11px;font-size:14px;cursor:pointer}
+  nav button.on{background:#fff;color:#111;font-weight:600} nav .n{background:#b91c1c;color:#fff;border-radius:9px;padding:0 6px;font-size:11px;margin-left:4px}
+  main{max-width:1280px;margin:auto;padding:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+  .card h3{margin:0 0 8px;font-size:15px}
+  .help{font-size:13px;color:var(--mut);line-height:1.5;margin-bottom:8px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px} .stat b{display:block;font-size:24px;font-weight:600} .stat span{font-size:12px;color:var(--mut)}
+  .stat.red b{color:var(--red)} .stat.green b{color:var(--green)} .stat.amber b{color:var(--amber)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  table{border-collapse:collapse;width:100%;font-size:14px} td,th{border-bottom:1px solid #eef0f2;padding:6px;text-align:left;vertical-align:top} th{font-size:12px;color:#4b5563;font-weight:600;background:#fafafa}
+  .num{text-align:center} .bigred{color:var(--red);font-weight:700}
+  button.b{border:1px solid #9ca3af;background:#fff;border-radius:7px;padding:8px 12px;font-size:14px;cursor:pointer;color:var(--txt)}
+  button.b:disabled{opacity:.45;cursor:default}
+  button.pri{background:#1f2937;color:#fff;border-color:#1f2937}
+  button.yes{border-color:var(--red);color:var(--red)} button.no{border-color:var(--green);color:var(--green)} button.lis{border-color:var(--blue);color:var(--blue)}
+  button.sel.yes{background:var(--red);color:#fff} button.sel.no{background:var(--green);color:#fff} button.sel.lis{background:var(--blue);color:#fff}
+  input,select,textarea{font:inherit;padding:7px;border:1px solid #cbd5e1;border-radius:6px;background:#fff}
+  .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:8px} .filters label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:2px}
+  .badge{display:inline-block;font-size:11px;padding:2px 7px;border-radius:9px;font-weight:600;white-space:nowrap}
+  .bd-red{background:var(--redbg);color:var(--red)} .bd-green{background:var(--greenbg);color:var(--green)} .bd-amber{background:var(--amberbg);color:var(--amber)} .bd-grey{background:#f3f4f6;color:#4b5563} .bd-blue{background:var(--bluebg);color:var(--blue)}
+  /* review two-pane */
+  .rv{display:grid;grid-template-columns:360px 1fr;gap:12px;align-items:start}
+  .list{background:var(--card);border:1px solid var(--line);border-radius:10px;max-height:calc(100vh - 220px);overflow:auto;position:sticky;top:110px}
+  .li{padding:9px 12px;border-bottom:1px solid #f0f1f3;cursor:pointer} .li:hover{background:#f9fafb} .li.on{background:#eef2ff;border-left:3px solid #4f46e5}
+  .li .t{font-weight:600;font-size:14px} .li .s{font-size:12px;color:var(--mut);margin-top:2px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .li.done .t{color:#6b7280;font-weight:500}
+  .det h2{font-size:17px;margin:0} .det .m{font-size:13px;color:var(--mut);margin:3px 0 10px}
+  .player{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-bottom:10px;background:#fafafa}
+  .player audio{flex:1;height:34px;min-width:0}
+  .ck td,.ck th{padding:5px 6px} .ok{color:var(--green)} .bad{color:var(--red);font-weight:600}
+  .tr{max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin:10px 0;font-size:13.5px}
+  .tr div{padding:4px 8px;border-bottom:1px solid #f4f4f5;cursor:pointer} .tr div:hover{background:#f9fafb} .tr .ts{color:var(--blue);margin-right:6px;font-variant-numeric:tabular-nums}
+  .tr .sp{font-weight:600;margin-right:4px} .spsel{font-size:12.5px;font-weight:600;padding:1px 2px;margin-right:4px;border:1px solid #c7d2fe;border-radius:5px;background:#eef2ff}
+  .fixbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;margin-top:10px;padding:6px 8px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:8px} .fixbar label{flex-direction:row;align-items:center;gap:4px;display:flex} .fixbar .help{flex-basis:100%}
+  .b.sm{padding:3px 8px;font-size:12.5px} .held{opacity:.5;pointer-events:none;filter:grayscale(1)} .fixnote{margin:8px 0;padding:7px 10px;border-radius:8px;background:#eff6ff;border:1px solid #bfdbfe;font-size:13.5px}
+  .tr .en{color:var(--mut);font-size:12.5px;display:block;margin-left:52px}
+  .item{border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin:10px 0;background:#fff}
+  .item.cur{box-shadow:0 0 0 2px #c7d2fe} .item.confirmed{border-color:#fca5a5} .item.rejected{border-color:#86efac} .item.auto,.item.withdrawn{opacity:.6;background:#fafafa}
+  .item .what{font-weight:600} .item .why{font-size:13.5px;margin-top:3px} .item .sop{font-size:12px;color:var(--mut);margin-top:3px}
+  .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+  .reasons{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px} .reasons button{border:1px solid #cbd5e1;background:#fff;border-radius:16px;padding:5px 11px;font-size:13px;cursor:pointer}
+  .reasons button.sel{background:var(--green);border-color:var(--green);color:#fff}
+  .state{font-size:12px;color:var(--mut)} a.lnk{color:var(--blue);cursor:pointer;font-size:12px;text-decoration:underline}
+  .ovr{font-size:12px;color:#92400e;margin-top:4px} .err{color:var(--red);font-size:13px;margin-top:6px}
+  .navrow{display:flex;justify-content:space-between;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap}
+  .keys{font-size:12px;color:var(--mut)}
+  .strip{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin-bottom:6px}
+  .cs{flex:0 0 auto;border:1px solid #d1d5db;background:#fff;border-radius:8px;padding:6px 9px;font-size:12px;line-height:1.35;text-align:left;cursor:pointer;min-width:96px}
+  .cs span{font-weight:600} .cs.pend{border-color:#f59e0b;background:#fffbeb} .cs.pend span{color:var(--amber)} .cs.conf{border-color:#fca5a5;background:#fef2f2} .cs.conf span{color:var(--red)}
+  .cs.ok span{color:var(--green)} .cs.done span{color:#4b5563} .cs.on{box-shadow:0 0 0 2px #4f46e5;border-color:#4f46e5}
+  .pattern{border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-bottom:10px;font-size:13.5px} .pattern summary{cursor:pointer;font-weight:600;font-size:14px}
+  .pt{margin-top:6px} .part{color:var(--amber);font-weight:600} h3.ch{font-size:15px;margin:6px 0 8px}
+  .pbox{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fafafa} .ptitle{font-weight:600;font-size:14px;margin-bottom:6px}
+  .bar{height:10px;background:#e5e7eb;border-radius:6px;overflow:hidden;margin-bottom:6px} .bar div{height:100%;background:#2563eb;transition:width .6s}
+  details.adm{margin-top:12px;border-top:1px solid var(--line);padding-top:8px} details.adm summary{cursor:pointer;font-weight:600;font-size:13.5px;color:#4b5563}
+  .callhead{border:2px solid #4f46e5;border-radius:10px;padding:8px 12px;margin-top:8px} .callhead h3.ch{margin:0 0 6px}
+  .itemcall{font-size:11.5px;font-weight:700;color:#4f46e5;text-transform:uppercase;letter-spacing:.3px}
+  .lockhelp{font-size:12.5px;color:#4b5563;background:#f9fafb;border:1px dashed #d1d5db;border-radius:8px;padding:7px 10px;margin-top:10px;line-height:1.5}
+  .back{display:none}
+  .empty{padding:30px;text-align:center;color:var(--mut)} .loading{padding:40px;text-align:center;color:var(--mut)}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:50}
+  .modal .box{background:#fff;border-radius:12px;padding:18px;width:min(480px,94vw);max-height:90vh;overflow:auto} .modal h2{margin:0 0 8px;font-size:17px}
+  .modal label{display:block;font-size:13px;color:#444;margin-top:10px} .modal input,.modal textarea,.modal select{width:100%;margin-top:3px}
+  .row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+  .login{max-width:400px;margin:60px auto} .login input{width:100%;font-size:17px;padding:10px;margin:6px 0}
+  .login button{width:100%;padding:11px;font-size:16px}
+  .chip{display:inline-block;background:#eef2ff;border-radius:12px;padding:3px 10px;margin:3px;font-size:13px} .chip a{color:var(--red);margin-left:6px;cursor:pointer}
+  .form{display:flex;flex-wrap:wrap;gap:8px;align-items:end} .form label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:2px}
+  .langsel{font-size:13px;padding:3px 6px;border-radius:6px;border:1px solid #6b7280;background:#374151;color:#fff;cursor:pointer}
+  .login .langsel{background:#fff;color:var(--txt);border-color:#cbd5e1;float:right;margin-top:-2px}
+  footer{text-align:center;font-size:12px;color:var(--mut);padding:16px}
+  .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:9px 16px;border-radius:8px;font-size:14px;z-index:60}
+  @media (max-width:900px){
+    .rv{grid-template-columns:1fr} .list{position:static;max-height:none}
+    .rv.showdet .list,.rv.showdet .filtersbox{display:none} .rv:not(.showdet) .det{display:none}
+    .back{display:inline-block} .grid2{grid-template-columns:1fr} .keys{display:none}
+    main{padding:8px} body{font-size:14.5px} .acts button.b{flex:1;min-width:30%}
+  }
+</style>
+</head>
+<body>
+<header id="hdr" style="display:none">
+  <div class="hrow">
+    <div><h1>NI LC Voice Logger Monitoring System, HWH</h1><div class="sub" id="sub"></div></div>
+    <div style="display:flex;align-items:center;gap:10px"><span id="lsh"></span><div class="who" id="who"></div></div>
+  </div>
+  <nav id="nav">
+    <button id="t-home" onclick="tab('home')">Home</button>
+    <button id="t-rv" onclick="tab('rv')">Review<span class="n" id="n-rv"></span></button>
+    <button id="t-au" onclick="tab('au')">Audio check<span class="n" id="n-au"></span></button>
+    <button id="t-up" onclick="tab('up')">Upload position</button>
+    <button id="t-st" onclick="tab('st')">Station summary</button>
+    <button id="t-rp" onclick="tab('rp')">Reports</button>
+    <button id="t-ad" style="display:none" onclick="tab('ad')">Admin</button>
+    <button id="t-se" style="display:none" onclick="tab('se')">Settings</button>
+  </nav>
+</header>
+<main id="main"><div class="loading">Loading&hellip;</div></main>
+<footer>Designed &amp; developed by Anindya Nandy, SSE/P.Way/Planning, Howrah Division</footer>
+
+<script>
+// ---------------- language (English / हिन्दी / বাংলা) ----------------
+// The page is written in English; when Hindi or Bengali is chosen, every piece of on-screen text that is in the
+// phrase list below is shown in that language (numbers and dates are kept). Data (names, stations, transcripts) stays as it is.
+var LANG = (function(){ try { return localStorage.getItem('lc_lang') || 'en'; } catch (e) { return 'en'; } })();
+var I18N = {"A check is already going on":["एक जाँच पहले से चल रही है","একটি যাচাই ইতিমধ্যে চলছে"],"A pattern is suggested when the same rule at the same gate is marked \"Not a breach\" for the same reason # or more times. Approving it auto-clears future flags of that pattern (still visible, greyed; # in # is shown again as a spot-check). Only you can approve":["जब एक ही गेट पर एक ही नियम को एक ही कारण से # या अधिक बार \"उल्लंघन नहीं\" चिह्नित किया जाता है, तब एक पैटर्न सुझाया जाता है। इसे स्वीकृत करने पर उस पैटर्न के आगे के फ्लैग अपने-आप हट जाते हैं (फिर भी धूसर रूप में दिखते हैं; # में से # स्पॉट-चेक के लिए फिर दिखाया जाता है)। केवल आप स्वीकृत कर सकते हैं","একই গেটে একই নিয়ম একই কারণে # বা তার বেশি বার \"লঙ্ঘন নয়\" চিহ্নিত হলে একটি প্যাটার্ন প্রস্তাব করা হয়। অনুমোদন করলে সেই প্যাটার্নের পরবর্তী ফ্ল্যাগ নিজে থেকে সরে যায় (তবুও ধূসর হয়ে দেখা যায়; # টির মধ্যে # টি স্পট-চেকের জন্য আবার দেখানো হয়)। কেবল আপনিই অনুমোদন করতে পারেন"],"A pattern is suggested when the same rule at the same gate is marked \"Not a breach\" for the same reason":["जब एक ही गेट पर एक ही नियम को एक ही कारण से \"उल्लंघन नहीं\" चिह्नित किया जाता है, तब एक पैटर्न सुझाया जाता है","একই গেটে একই নিয়ম একই কারণে \"লঙ্ঘন নয়\" চিহ্নিত হলে একটি প্যাটার্ন প্রস্তাব করা হয়"],"or more times. Approving it auto-clears future flags of that pattern (still visible, greyed; # in # is shown again as a spot-check). Only you can approve":["या अधिक बार। इसे स्वीकृत करने पर उस पैटर्न के आगे के फ्लैग अपने-आप हट जाते हैं (फिर भी धूसर रूप में दिखते हैं; # में से # स्पॉट-चेक के लिए फिर दिखाया जाता है)। केवल आप स्वीकृत कर सकते हैं","বা তার বেশি বার। অনুমোদন করলে সেই প্যাটার্নের পরবর্তী ফ্ল্যাগ নিজে থেকে সরে যায় (তবুও ধূসর হয়ে দেখা যায়; # টির মধ্যে # টি স্পট-চেকের জন্য আবার দেখানো হয়)। কেবল আপনিই অনুমোদন করতে পারেন"],"Active":["सक्रिय","সক্রিয়"],"Active gates":["सक्रिय गेट","সক্রিয় গেট"],"Add":["जोड़ें","যোগ করুন"],"Add / update an official":["अधिकारी जोड़ें / बदलें","আধিকারিক যোগ / পরিবর্তন করুন"],"Added by / on":["किसने / कब जोड़ा","কে / কবে যোগ করেছেন"],"Admin":["एडमिन","অ্যাডমিন"],"Admin tools":["एडमिन टूल","অ্যাডমিন টুল"],"Admins only":["केवल एडमिन","শুধু অ্যাডমিন"],"Advice":["सूचना कॉल","সূচনা কল"],"Advice (SM asks gate to close":["सूचना कॉल (SM गेट बंद करने को कहते हैं","সূচনা কল (SM গেট বন্ধ করতে বলেন"],"Advice (SM asks gateman to close gate":["सूचना कॉल (SM गेटमैन को गेट बंद करने को कहते हैं","সূচনা কল (SM গেটম্যানকে গেট বন্ধ করতে বলেন"],"Advice calls (SM tells the gate to close":["सूचना कॉल (SM गेट बंद करने को कहते हैं","সূচনা কল (SM গেট বন্ধ করতে বলেন"],"AI daily limit reached during the #:# run: # clip(s) could not be processed. Clips still waiting now":["#:# की रन में AI की दैनिक सीमा पूरी हो गई: # क्लिप प्रोसेस नहीं हो सकीं। अभी भी बाकी क्लिप","#:# এর রানে AI-এর দৈনিক সীমা পূর্ণ হয়েছে: # টি ক্লিপ প্রসেস করা যায়নি। এখনও বাকি ক্লিপ"],"AI processing is up to date – every clip of today and yesterday has been processed":["AI प्रोसेसिंग अद्यतन है – आज और कल की हर क्लिप प्रोसेस हो चुकी है","AI প্রসেসিং হালনাগাদ – আজ ও গতকালের সব ক্লিপ প্রসেস হয়ে গেছে"],"AI processing stopped: daily limit reached":["AI प्रोसेसिंग रुकी: दैनिक सीमा पूरी","AI প্রসেসিং বন্ধ: দৈনিক সীমা পূর্ণ"],"All":["सभी","সব"],"all # OK":["सभी # ठीक","সব # টি ঠিক"],"all dates":["सभी तारीखें","সব তারিখ"],"All items":["सभी आइटम","সব আইটেম"],"and use AI credit. Continue":["और AI क्रेडिट लगेगा। जारी रखें","এবং AI ক্রেডিট খরচ হবে। চালিয়ে যাবেন"],"Any email address works (Gmail, NIC, railway or other). The official logs in with a code sent to that email. Making a user inactive logs them out":["कोई भी ईमेल चलेगा (Gmail, NIC, रेलवे या अन्य)। अधिकारी उस ईमेल पर भेजे गए कोड से लॉग इन करते हैं। उपयोगकर्ता को निष्क्रिय करने पर वे लॉग आउट हो जाते हैं","যে কোনো ইমেল চলবে (Gmail, NIC, রেলওয়ে বা অন্য)। আধিকারিক সেই ইমেলে পাঠানো কোড দিয়ে লগ ইন করেন। ব্যবহারকারীকে নিষ্ক্রিয় করলে তিনি লগ আউট হয়ে যান"],"applied at the next check":["अगली जाँच में लागू होगा","পরের যাচাইয়ে প্রয়োগ হবে"],"applied at the next check. You can change it below":["अगली जाँच में लागू होगा। आप इसे नीचे बदल सकते हैं","পরের যাচাইয়ে প্রয়োগ হবে। নিচে বদলাতে পারেন"],"Apply corrections & re-check now":["सुधार लागू करें और अभी दोबारा जाँचें","সংশোধন প্রয়োগ করে এখনই আবার যাচাই করুন"],"Approve fix":["सुधार स्वीकृत करें","সংশোধন অনুমোদন করুন"],"Approve: auto-clear future":["स्वीकृत करें: आगे अपने-आप हटाएँ","অনুমোদন: ভবিষ্যতে নিজে থেকে সরান"],"Approved":["स्वीकृत","অনুমোদিত"],"as heard":["जैसा सुना","যেমন শোনা গেছে"],"Audio check":["ऑडियो जाँच","অডিও যাচাই"],"Audio not available":["ऑडियो उपलब्ध नहीं","অডিও পাওয়া যাচ্ছে না"],"Audio OK – recheck":["ऑडियो ठीक – फिर जाँचें","অডিও ঠিক – আবার যাচাই"],"Audio OK – sent for recheck":["ऑडियो ठीक – फिर जाँच के लिए भेजा","অডিও ঠিক – আবার যাচাইয়ে পাঠানো হয়েছে"],"audio unclear":["ऑडियो अस्पष्ट","অডিও অস্পষ্ট"],"Auto-cleared":["अपने-आप हटाया","নিজে থেকে সরানো"],"Auto-cleared (learned":["अपने-आप हटाया (सीखा हुआ","নিজে থেকে সরানো (শেখা"],"auto-cleared (learned fix":["अपने-आप हटाया (सीखा हुआ सुधार","নিজে থেকে সরানো (শেখা সংশোধন"],"awaited":["प्रतीक्षित","অপেক্ষমাণ"],"Back to list":["सूची पर वापस","তালিকায় ফিরুন"],"Both decisions are kept – see":["दोनों निर्णय रखे गए हैं – देखें","দুটি সিদ্ধান্তই রাখা আছে – দেখুন"],"Breaches":["उल्लंघन","লঙ্ঘন"],"Bring the new SOP into force for recordings from":["नई SOP इस तारीख से रिकॉर्डिंग पर लागू करें:","নতুন SOP এই তারিখ থেকে রেকর্ডিংয়ে চালু করবেন:"],"but processed":["पर प्रोसेस हुई","তবে প্রসেস হয়েছে"],"By":["द्वारा","যিনি"],"Call":["कॉल","কল"],"Call # · item # of":["कॉल # · आइटम # /","কল # · আইটেম # /"],"Call type":["कॉल का प्रकार","কলের ধরন"],"Calls":["कॉल","কল"],"calls found":["कॉल मिलीं","কল পাওয়া গেছে"],"Calls recorded before this date are not shown in Review or counted as pending (they stay in the sheet and the Excel register":["इस तारीख से पहले रिकॉर्ड हुई कॉल समीक्षा में नहीं दिखतीं और लंबित नहीं गिनी जातीं (वे शीट और Excel रजिस्टर में रहती हैं","এই তারিখের আগের কল পর্যালোচনায় দেখানো হয় না, বাকি হিসেবেও গোনা হয় না (সেগুলো শিট ও Excel রেজিস্টারে থাকে"],"calls · #:# long":["कॉल · #:# लंबी","টি কল · #:# দীর্ঘ"],"calls – for information only; decisions are taken call by call below":["कॉल – केवल जानकारी के लिए; निर्णय नीचे हर कॉल पर अलग से लिए जाते हैं","টি কল – শুধু জানার জন্য; সিদ্ধান্ত নিচে প্রতিটি কল ধরে নেওয়া হয়"],"Can edit SOP":["SOP बदल सकते हैं","SOP বদলাতে পারেন"],"Cancel":["रद्द करें","বাতিল"],"Check finished – reloading data":["जाँच पूरी – डेटा फिर लोड हो रहा है","যাচাই শেষ – ডেটা আবার লোড হচ্ছে"],"Check for new clips now":["अभी नई क्लिप जाँचें","এখনই নতুন ক্লিপ খুঁজুন"],"Check them now":["अभी जाँचें","এখনই দেখুন"],"Checked automatically at about #:#, #:#, #:#, #:# and #:# every day":["हर दिन लगभग #:#, #:#, #:#, #:# और #:# बजे अपने-आप जाँच होती है","প্রতিদিন প্রায় #:#, #:#, #:#, #:# ও #:# এ নিজে থেকে যাচাই হয়"],"Checking for new clips":["नई क्लिप जाँची जा रही हैं","নতুন ক্লিপ খোঁজা হচ্ছে"],"Checking status":["स्थिति जाँची जा रही है","অবস্থা দেখা হচ্ছে"],"Choose the date":["तारीख चुनें","তারিখ বেছে নিন"],"Choose the recording date":["रिकॉर्डिंग की तारीख चुनें","রেকর্ডিংয়ের তারিখ বেছে নিন"],"Choose why it is not a breach":["चुनें कि यह उल्लंघन क्यों नहीं है","কেন লঙ্ঘন নয় তা বেছে নিন"],"clip(s) failed and will be retried":["क्लिप विफल रहीं, फिर से कोशिश होगी","টি ক্লিপ ব্যর্থ, আবার চেষ্টা হবে"],"Clips already finished are kept; the rest wait for the next run":["पूरी हुई क्लिप रखी जाती हैं; बाकी अगली रन का इंतज़ार करेंगी","শেষ হওয়া ক্লিপ রাখা থাকে; বাকিগুলো পরের রানের অপেক্ষায় থাকে"],"Clips are NOT being transcribed: speech-to-text credit (Sarvam) exhausted":["क्लिप का ट्रांसक्रिप्शन नहीं हो रहा: स्पीच-टू-टेक्स्ट क्रेडिट (Sarvam) खत्म","ক্লিপের ট্রান্সক্রিপশন হচ্ছে না: স্পিচ-টু-টেক্সট ক্রেডিট (Sarvam) শেষ"],"clips done":["क्लिप पूरी","টি ক্লিপ শেষ"],"Clips recorded on day D must be uploaded on or before #:# hrs on D":["दिन D की क्लिप #:# बजे तक अपलोड होनी चाहिए, दिन D","D দিনের ক্লিপ আপলোড করতে হবে #:# টার মধ্যে, দিন D"],"Clips still waiting now":["अभी भी बाकी क्लिप","এখনও বাকি ক্লিপ"],"clips that came after the cutoff are shown as":["कटऑफ के बाद आई क्लिप इस रूप में दिखाई जाती हैं:","কাটঅফের পরে আসা ক্লিপ এভাবে দেখানো হয়:"],"clips to listen (empty / unclear":["सुनने हेतु क्लिप (खाली / अस्पष्ट","শোনার জন্য ক্লিপ (খালি / অস্পষ্ট"],"Clips waiting now":["अभी बाकी क्लिप","এখন বাকি ক্লিপ"],"Close":["बंद करें","বন্ধ করুন"],"Closure":["पुष्टि कॉल","নিশ্চিতকরণ কল"],"Closure (gate reports closed":["पुष्टि कॉल (गेट बंद होने की सूचना","নিশ্চিতকরণ কল (গেট বন্ধের খবর"],"Closure (gateman reports gate closed":["पुष्टि कॉल (गेटमैन गेट बंद होने की सूचना देते हैं","নিশ্চিতকরণ কল (গেটম্যান গেট বন্ধের খবর দেন"],"Closure calls (gateman reports gate closed":["पुष्टि कॉल (गेटमैन गेट बंद होने की सूचना देते हैं","নিশ্চিতকরণ কল (গেটম্যান গেট বন্ধের খবর দেন"],"Code sent to":["कोड भेजा गया:","কোড পাঠানো হয়েছে:"],"Compliance":["अनुपालन","পালন"],"Compliant":["अनुपालन सही","নিয়ম মেনেছে"],"Confirm breach":["उल्लंघन की पुष्टि करें","লঙ্ঘন নিশ্চিত করুন"],"Confirmation call (gateman reports the gate closed":["पुष्टि कॉल (गेटमैन गेट बंद होने की सूचना देते हैं","নিশ্চিতকরণ কল (গেটম্যান গেট বন্ধের খবর দেন"],"Confirmed":["पुष्टि हुई","নিশ্চিত"],"Confirmed breach":["पुष्ट उल्लंघन","নিশ্চিত লঙ্ঘন"],"Confirmed breaches only":["केवल पुष्ट उल्लंघन","শুধু নিশ্চিত লঙ্ঘন"],"confirmed breaches this month":["इस माह पुष्ट उल्लंघन","এই মাসে নিশ্চিত লঙ্ঘন"],"Correct date / gate":["सही तारीख / गेट","সঠিক তারিখ / গেট"],"corrected by":["सुधार किया:","সংশোধন করেছেন:"],"correction waiting":["सुधार बाकी","সংশোধন অপেক্ষায়"],"correction(s) waiting. They are applied together: automatically after":["सुधार बाकी हैं। ये एक साथ लागू होते हैं: अपने-आप, इतने","টি সংশোধন অপেক্ষায়। এগুলো একসাথে প্রয়োগ হয়: নিজে থেকে,"],"minutes with no review activity, or with the next scheduled check":["मिनट तक कोई समीक्षा न होने पर, या अगली निर्धारित जाँच के साथ","মিনিট কোনো পর্যালোচনা না হলে, অথবা পরের নির্ধারিত যাচাইয়ের সাথে"],"Could not load":["लोड नहीं हो सका","লোড করা যায়নি"],"could not transcribe any clip: speech-to-text credit exhausted":["कोई क्लिप ट्रांसक्राइब नहीं हो सकी: स्पीच-टू-टेक्स्ट क्रेडिट खत्म","কোনো ক্লিপ ট্রান্সক্রাইব করা যায়নি: স্পিচ-টু-টেক্সট ক্রেডিট শেষ"],"Counts below are decisions recorded (including audio decisions":["नीचे की गिनती दर्ज निर्णयों की है (ऑडियो निर्णय सहित","নিচের সংখ্যা নথিভুক্ত সিদ্ধান্তের (অডিও সিদ্ধান্ত সহ"],"Cutoff":["कटऑफ","কাটঅফ"],"Daily letter to Sr. DSTE/Co/HWH (Word":["Sr. DSTE/Co/HWH को दैनिक पत्र (Word","Sr. DSTE/Co/HWH-কে দৈনিক চিঠি (Word"],"Data updated":["डेटा अद्यतन","ডেটা হালনাগাদ"],"Data updated #-#-# #:# IST":["डेटा अद्यतन #-#-# #:# IST","ডেটা হালনাগাদ #-#-# #:# IST"],"Date":["तारीख","তারিখ"],"date not found":["तारीख नहीं मिली","তারিখ পাওয়া যায়নি"],"Date read from name / folder":["नाम / फ़ोल्डर से पढ़ी गई तारीख","নাম / ফোল্ডার থেকে পড়া তারিখ"],"Days":["दिन","দিন"],"Decision history":["निर्णय इतिहास","সিদ্ধান্তের ইতিহাস"],"Decisions for Call":["कॉल के निर्णय","কলের সিদ্ধান্ত"],"delete":["हटाएँ","মুছুন"],"Designation":["पदनाम","পদবি"],"Designation (free text":["पदनाम (कुछ भी लिखें","পদবি (যা খুশি লিখুন"],"Designation added":["पदनाम जोड़ा गया","পদবি যোগ হয়েছে"],"Designation removed":["पदनाम हटाया गया","পদবি সরানো হয়েছে"],"digit code":["अंकों का कोड","অঙ্কের কোড"],"Direction UP/DN":["दिशा UP/DN","দিক UP/DN"],"Download":["डाउनलोड","ডাউনলোড"],"e.g. Sr DEN/Co instruction dated":["जैसे Sr DEN/Co का निर्देश दिनांक","যেমন Sr DEN/Co-এর নির্দেশ, তারিখ"],"Earlier saves":["पहले के सेव","আগের সংরক্ষণ"],"edit":["बदलें","সম্পাদনা"],"Email":["ईमेल","ইমেল"],"Email me a code":["मुझे कोड ईमेल करें","আমাকে কোড ইমেল করুন"],"Empty / incomplete":["खाली / अधूरी","খালি / অসম্পূর্ণ"],"Enter your registered email. A #-digit code will be emailed to you. You stay logged in on this device for # days":["अपना पंजीकृत ईमेल लिखें। आपको #-अंकों का कोड ईमेल किया जाएगा। इस डिवाइस पर आप # दिन तक लॉग इन रहेंगे","আপনার নথিভুক্ত ইমেল লিখুন। আপনাকে #-অঙ্কের কোড ইমেল করা হবে। এই ডিভাইসে # দিন লগ ইন থাকবেন"],"Every other call (gate opening and any other call":["बाकी हर कॉल (गेट खोलना और कोई अन्य कॉल","বাকি সব কল (গেট খোলা ও অন্য যে কোনো কল"],"Every recent file has a date and a gate":["हर हाल की फ़ाइल की तारीख और गेट मिल गए हैं","সাম্প্রতিক সব ফাইলের তারিখ ও গেট পাওয়া গেছে"],"Every SM line becomes Gateman and every Gateman line becomes SM":["हर SM की पंक्ति गेटमैन की और हर गेटमैन की पंक्ति SM की हो जाएगी","SM-এর প্রতিটি লাইন গেটম্যানের এবং গেটম্যানের প্রতিটি লাইন SM-এর হয়ে যাবে"],"Exception PDF from":["अपवाद PDF, तारीख से","ব্যতিক্রম PDF, তারিখ থেকে"],"Export exception PDF":["अपवाद PDF निकालें","ব্যতিক্রম PDF তৈরি করুন"],"Export PDF":["PDF निकालें","PDF তৈরি করুন"],"File":["फ़ाइल","ফাইল"],"Finished clips are kept; the rest will be done by the next run":["पूरी हुई क्लिप रखी गई हैं; बाकी अगली रन में होंगी","শেষ হওয়া ক্লিপ রাখা আছে; বাকিগুলো পরের রানে হবে"],"Fix approved":["सुधार स्वीकृत","সংশোধন অনুমোদিত"],"Flagged":["चिह्नित","চিহ্নিত"],"flags at":["फ्लैग, स्थान:","ফ্ল্যাগ, স্থান:"],"For \"Other\", write the reason in the note":["\"अन्य\" के लिए नोट में कारण लिखें","\"অন্য\" হলে নোটে কারণ লিখুন"],"From":["से","থেকে"],"from the officials list? They will be logged out and cannot log in again. Their past decisions stay on record":["को अधिकारियों की सूची से हटाएँ? वे लॉग आउट हो जाएँगे और फिर लॉग इन नहीं कर सकेंगे। उनके पिछले निर्णय रिकॉर्ड में रहेंगे","কে আধিকারিক তালিকা থেকে সরাবেন? তিনি লগ আউট হবেন এবং আর লগ ইন করতে পারবেন না। তাঁর আগের সিদ্ধান্ত রেকর্ডে থাকবে"],"Gaps found":["कमियाँ मिलीं","ত্রুটি পাওয়া গেছে"],"Gate":["गेट","গেট"],"Gate or date wrong / missing? Give the correct one":["गेट या तारीख गलत / नहीं है? सही दें","গেট বা তারিখ ভুল / নেই? সঠিকটি দিন"],"Gate(s":["गेट (","গেট ("],"gate/date given by":["गेट/तारीख दी:","গেট/তারিখ দিয়েছেন:"],"Gateman":["गेटमैन","গেটম্যান"],"Gateman did not repeat the train details":["गेटमैन ने ट्रेन का विवरण नहीं दोहराया","গেটম্যান ট্রেনের বিবরণ পুনরাবৃত্তি করেননি"],"Gateman did not repeat: train number, train name, direction":["गेटमैन ने नहीं दोहराया: ट्रेन नंबर, ट्रेन का नाम, दिशा","গেটম্যান পুনরাবৃত্তি করেননি: ট্রেন নম্বর, ট্রেনের নাম, দিক"],"Gateman gives the line (UP/DN or line name":["गेटमैन लाइन बताते हैं (UP/DN या लाइन का नाम","গেটম্যান লাইন বলেন (UP/DN বা লাইনের নাম"],"Gateman gives the time":["गेटमैन समय बताते हैं","গেটম্যান সময় বলেন"],"Gateman gives the train number (not for goods / non-scheduled trains":["गेटमैन ट्रेन नंबर बताते हैं (माल / गैर-निर्धारित ट्रेन के लिए नहीं","গেটম্যান ট্রেন নম্বর বলেন (মালগাড়ি / অনির্ধারিত ট্রেনের জন্য নয়"],"Gateman repeated":["गेटमैन ने दोहराया","গেটম্যান পুনরাবৃত্তি করেছেন"],"Gateman repeating":["गेटमैन का दोहराना","গেটম্যানের পুনরাবৃত্তি"],"Gateman said":["गेटमैन ने कहा","গেটম্যান বলেছেন"],"Gates":["गेट","গেট"],"Gates NOT uploaded":["अपलोड नहीं हुए गेट","আপলোড না হওয়া গেট"],"gates NOT uploaded on":["गेट अपलोड नहीं हुए, तारीख","টি গেট আপলোড হয়নি, তারিখ"],"Gates uploaded LATE (upload time":["देर से अपलोड हुए गेट (अपलोड का समय","দেরিতে আপলোড হওয়া গেট (আপলোডের সময়"],"Gates with most confirmed breaches this month":["इस माह सबसे अधिक पुष्ट उल्लंघन वाले गेट","এই মাসে সবচেয়ে বেশি নিশ্চিত লঙ্ঘনের গেট"],"Gates with no clip after the cutoff are":["कटऑफ के बाद तक बिना क्लिप वाले गेट हैं:","কাটঅফের পরেও ক্লিপ না আসা গেট:"],"Gates with NO clip uploaded":["जिन गेटों की कोई क्लिप अपलोड नहीं हुई","যে গেটের কোনো ক্লিপ আপলোড হয়নি"],"Generate after the evening review. Dated today; covers the recording day you choose (normally yesterday, whose clips were due by #:# hrs today). Click \"Fetch new clips\" first if late uploads may have come in":["शाम की समीक्षा के बाद बनाएँ। तारीख आज की; आपके चुने रिकॉर्डिंग दिन को कवर करता है (सामान्यतः कल, जिसकी क्लिप आज #:# बजे तक आनी थीं)। देर से अपलोड आए हों तो पहले \"नई क्लिप जाँचें\" दबाएँ","সন্ধ্যার পর্যালোচনার পরে তৈরি করুন। তারিখ আজকের; আপনার বেছে নেওয়া রেকর্ডিং দিনের জন্য (সাধারণত গতকাল, যার ক্লিপ আজ #:# টার মধ্যে আসার কথা)। দেরিতে আপলোড এসে থাকলে আগে \"নতুন ক্লিপ খুঁজুন\" চাপুন"],"Generate after the evening review. Dated today; covers the recording day you choose (normally yesterday, whose clips were due by":["शाम की समीक्षा के बाद बनाएँ। तारीख आज की; आपके चुने रिकॉर्डिंग दिन को कवर करता है (सामान्यतः कल, जिसकी क्लिप आनी थीं","সন্ধ্যার পর্যালোচনার পরে তৈরি করুন। তারিখ আজকের; আপনার বেছে নেওয়া রেকর্ডিং দিনের জন্য (সাধারণত গতকাল, যার ক্লিপ আসার কথা"],"hrs today). Click \"Fetch new clips\" first if late uploads may have come in":["बजे तक)। देर से अपलोड आए हों तो पहले \"नई क्लिप जाँचें\" दबाएँ","টার মধ্যে)। দেরিতে আপলোড এসে থাকলে আগে \"নতুন ক্লিপ খুঁজুন\" চাপুন"],"Generate letter":["पत्र बनाएँ","চিঠি তৈরি করুন"],"Getting ready (setting up the computer, about # minute":["तैयारी हो रही है (कंप्यूटर तैयार हो रहा है, लगभग # मिनट","প্রস্তুতি চলছে (কম্পিউটার তৈরি হচ্ছে, প্রায় # মিনিট"],"Give the date and gate on the Review page; the next check then processes them and the letter counts them":["समीक्षा पेज पर तारीख और गेट दें; अगली जाँच उन्हें प्रोसेस करेगी और पत्र में गिनेगी","পর্যালোচনা পাতায় তারিখ ও গেট দিন; পরের যাচাই সেগুলো প্রসেস করবে এবং চিঠিতে গুনবে"],"Give the reason / reference":["कारण / संदर्भ दें","কারণ / সূত্র দিন"],"Give the reason for overriding it (at least # characters":["इसे बदलने का कारण दें (कम से कम # अक्षर","এটি বদলানোর কারণ দিন (অন্তত # অক্ষর"],"given by":["दिया:","দিয়েছেন:"],"Given by":["दिया:","দিয়েছেন:"],"Goods / non-scheduled":["माल / गैर-निर्धारित","মালগাড়ি / অনির্ধারিত"],"Goods / non-scheduled trains: train number not required":["माल / गैर-निर्धारित ट्रेन: ट्रेन नंबर आवश्यक नहीं","মালগাড়ি / অনির্ধারিত ট্রেন: ট্রেন নম্বর লাগবে না"],"High \"Not a breach\" % means the rule may be too strict or the tool mishears that item":["ऊँचा \"उल्लंघन नहीं\" % बताता है कि नियम ज़्यादा सख्त है या टूल उस बात को गलत सुनता है","\"লঙ্ঘন নয়\" % বেশি হলে নিয়মটি হয়তো বেশি কড়া বা টুল সেটি ভুল শোনে"],"history":["इतिहास","ইতিহাস"],"Home":["होम","হোম"],"How strict is each rule":["हर नियम कितना सख्त है","প্রতিটি নিয়ম কতটা কড়া"],"In force for recordings from":["इस तारीख से रिकॉर्डिंग पर लागू","এই তারিখ থেকে রেকর্ডিংয়ে চালু"],"Information call (SM asks the gate to close":["सूचना कॉल (SM गेट बंद करने को कहते हैं","সূচনা কল (SM গেট বন্ধ করতে বলেন"],"It cannot be silently changed. If you disagree, click the other button: you will be asked for a written reason (an":["इसे चुपचाप बदला नहीं जा सकता। असहमत हों तो दूसरा बटन दबाएँ: आपसे लिखित कारण माँगा जाएगा (एक","এটি চুপচাপ বদলানো যায় না। একমত না হলে অন্য বোতাম চাপুন: লিখিত কারণ চাওয়া হবে (একটি"],"It is valid for":["यह इतने समय तक मान्य है:","এটি বৈধ থাকবে:"],"It is valid for # minutes. Check the spam folder if it does not arrive":["यह # मिनट तक मान्य है। न मिले तो स्पैम फ़ोल्डर देखें","এটি # মিনিট বৈধ। না পেলে স্প্যাম ফোল্ডার দেখুন"],"It will be retried at the next automatic check":["अगली स्वचालित जाँच में फिर कोशिश होगी","পরের স্বয়ংক্রিয় যাচাইয়ে আবার চেষ্টা হবে"],"item(s) of Call # still need a decision before moving on":["आइटम (कॉल #) पर आगे बढ़ने से पहले निर्णय बाकी है","টি আইটেমে (কল #) এগোনোর আগে সিদ্ধান্ত বাকি"],"Items still waiting for review":["समीक्षा हेतु बाकी आइटम","পর্যালোচনার অপেক্ষায় আইটেম"],"items waiting for review":["आइटम समीक्षा हेतु बाकी","টি আইটেম পর্যালোচনার অপেক্ষায়"],"items) in the dates / station chosen on the Review tab":["आइटम) – समीक्षा टैब पर चुनी तारीखों / स्टेशन में","টি আইটেম) – পর্যালোচনা ট্যাবে বাছা তারিখ / স্টেশনে"],"Its items are on hold until the re-check, so no decision is taken on the old result":["दोबारा जाँच तक इसके आइटम रुके हैं, ताकि पुराने परिणाम पर निर्णय न हो","আবার যাচাই না হওয়া পর্যন্ত এর আইটেম আটকে আছে, যাতে পুরোনো ফলাফলে সিদ্ধান্ত না হয়"],"Keys: C confirm · N not a breach · L later · Space play · J next · K previous":["कुंजियाँ: C पुष्टि · N उल्लंघन नहीं · L बाद में · Space चलाएँ · J अगला · K पिछला","কী: C নিশ্চিত · N লঙ্ঘন নয় · L পরে · Space চালান · J পরের · K আগের"],"Last # days":["पिछले # दिन","গত # দিন"],"Last check":["पिछली जाँच","শেষ যাচাই"],"Last check ended with a problem":["पिछली जाँच में समस्या आई","শেষ যাচাইয়ে সমস্যা হয়েছে"],"Last check finished":["पिछली जाँच पूरी हुई","শেষ যাচাই সম্পূর্ণ"],"Last check stopped at the daily AI limit":["पिछली जाँच AI की दैनिक सीमा पर रुकी","শেষ যাচাই AI-এর দৈনিক সীমায় থেমেছে"],"Last check was":["पिछली जाँच थी","শেষ যাচাই ছিল"],"Last check: Scheduled run – finished OK (started":["पिछली जाँच: निर्धारित रन – ठीक से पूरी (शुरू","শেষ যাচাই: নির্ধারিত রান – ঠিকমতো শেষ (শুরু"],"Last letters":["पिछले पत्र","শেষ চিঠিগুলো"],"Last reason":["पिछला कारण","শেষ কারণ"],"Last run":["पिछली रन","শেষ রান"],"last tried":["पिछली कोशिश","শেষ চেষ্টা"],"Late":["देर से","দেরিতে"],"late":["देर से","দেরিতে"],"Later":["बाद में","পরে"],"Learned fixes in force":["लागू सीखे हुए सुधार","চালু শেখা সংশোধন"],"Letter downloaded and saved to Reports":["पत्र डाउनलोड हुआ और रिपोर्ट में सेव हुआ","চিঠি ডাউনলোড হয়েছে এবং রিপোর্টে রাখা হয়েছে"],"Letters, exception PDFs and the Excel registers (rebuilt by every run). Click to download":["पत्र, अपवाद PDF और Excel रजिस्टर (हर रन में नए बनते हैं)। डाउनलोड के लिए क्लिक करें","চিঠি, ব্যতিক্রম PDF ও Excel রেজিস্টার (প্রতি রানে নতুন হয়)। ডাউনলোড করতে ক্লিক করুন"],"Listen again":["फिर सुनें","আবার শুনুন"],"Listen again later":["बाद में फिर सुनें","পরে আবার শুনুন"],"Listen again to":["फिर से सुनें:","আবার শুনবেন:"],"Load & play":["लोड करके चलाएँ","লোড করে চালান"],"Loading":["लोड हो रहा है","লোড হচ্ছে"],"Loading audio":["ऑडियो लोड हो रहा है","অডিও লোড হচ্ছে"],"Loading data":["डेटा लोड हो रहा है","ডেটা লোড হচ্ছে"],"Loading what was said":["बातचीत लोड हो रही है","কথোপকথন লোড হচ্ছে"],"Locked":["लॉक","লক করা"],"Log in":["लॉग इन","লগ ইন"],"Log out":["लॉग आउट","লগ আউট"],"Marked \"Not a breach":["\"उल्लंघन नहीं","\"লঙ্ঘন নয়"],"Marked \"Not a breach – Local train name":["\"उल्लंघन नहीं – लोकल ट्रेन का नाम","\"লঙ্ঘন নয় – লোকাল ট্রেনের নাম"],"means a decision has been taken on that item; the stamp shows the decision, the reason, who took it and when":["का अर्थ है कि उस आइटम पर निर्णय हो चुका है; मुहर में निर्णय, कारण, किसने और कब लिया – दिखता है","মানে সেই আইটেমে সিদ্ধান্ত নেওয়া হয়েছে; ছাপে সিদ্ধান্ত, কারণ, কে এবং কখন নিয়েছেন – দেখা যায়"],"means a decision has been taken on that item; the stamp shows the decision, the reason, who took it and when. It cannot be silently changed. If you disagree, click the other button: you will be asked for a written reason (an":["का अर्थ है कि उस आइटम पर निर्णय हो चुका है; मुहर में निर्णय, कारण, किसने और कब लिया – दिखता है। इसे चुपचाप बदला नहीं जा सकता। असहमत हों तो दूसरा बटन दबाएँ: आपसे लिखित कारण माँगा जाएगा (एक","মানে সেই আইটেমে সিদ্ধান্ত নেওয়া হয়েছে; ছাপে সিদ্ধান্ত, কারণ, কে এবং কখন নিয়েছেন – দেখা যায়। এটি চুপচাপ বদলানো যায় না। একমত না হলে অন্য বোতাম চাপুন: লিখিত কারণ চাওয়া হবে (একটি"],"minutes. Check the spam folder if it does not arrive":["मिनट। न मिले तो स्पैम फ़ोल्डर देखें","মিনিট। না পেলে স্প্যাম ফোল্ডার দেখুন"],"missed in":["छूटा:","বাদ গেছে:"],"missed in # of":["छूटा: # /","বাদ গেছে: # /"],"missing":["नहीं है","নেই"],"Name":["नाम","নাম"],"Needs manual check":["हाथ से जाँच आवश्यक","হাতে যাচাই দরকার"],"New clips":["नई क्लिप","নতুন ক্লিপ"],"New designation":["नया पदनाम","নতুন পদবি"],"new item(s) to review":["नए आइटम समीक्षा हेतु","টি নতুন আইটেম পর্যালোচনার জন্য"],"New SOP in force for recordings from":["नई SOP इस तारीख से रिकॉर्डिंग पर लागू:","নতুন SOP এই তারিখ থেকে রেকর্ডিংয়ে চালু:"],"Next":["अगला","পরের"],"Next recording":["अगली रिकॉर्डिंग","পরের রেকর্ডিং"],"Next: Call":["अगला: कॉल","পরের: কল"],"NI LC Voice Logger Monitoring System – Login":["NI LC वॉयस लॉगर मॉनिटरिंग सिस्टम – लॉग इन","NI LC ভয়েস লগার মনিটরিং সিস্টেম – লগ ইন"],"NI LC Voice Logger Monitoring System, HWH":["NI LC वॉयस लॉगर मॉनिटरिंग सिस्टम, हावड़ा","NI LC ভয়েস লগার মনিটরিং সিস্টেম, হাওড়া"],"No":["नहीं","না"],"no":["नहीं","না"],"No automatic run for":["इतने समय से कोई स्वचालित रन नहीं:","এত সময় কোনো স্বয়ংক্রিয় রান নেই:"],"No automatic run for # hours":["# घंटे से कोई स्वचालित रन नहीं","# ঘণ্টা কোনো স্বয়ংক্রিয় রান হয়নি"],"No clips found for":["इसके लिए कोई क्लिप नहीं मिली:","এর জন্য কোনো ক্লিপ পাওয়া যায়নি:"],"No corrections waiting":["कोई सुधार बाकी नहीं","কোনো সংশোধন বাকি নেই"],"No data yet":["अभी कोई डेटा नहीं","এখনও কোনো ডেটা নেই"],"No decisions yet":["अभी कोई निर्णय नहीं","এখনও কোনো সিদ্ধান্ত নেই"],"no gap":["कोई कमी नहीं","কোনো ত্রুটি নেই"],"No more recordings waiting for review":["समीक्षा हेतु और कोई रिकॉर्डिंग नहीं","পর্যালোচনার জন্য আর কোনো রেকর্ডিং নেই"],"no private number repeated back by both parties":["दोनों पक्षों ने प्राइवेट नंबर नहीं दोहराया","দুই পক্ষই প্রাইভেট নম্বর পুনরাবৃত্তি করেননি"],"No reports yet":["अभी कोई रिपोर्ट नहीं","এখনও কোনো রিপোর্ট নেই"],"No SOP checklist for these calls":["इन कॉल के लिए SOP जाँच-सूची नहीं","এই কলগুলোর জন্য SOP চেকলিস্ট নেই"],"No SOP gap found in this call":["इस कॉल में SOP की कोई कमी नहीं मिली","এই কলে SOP-এর কোনো ত্রুটি পাওয়া যায়নি"],"No suggestions yet":["अभी कोई सुझाव नहीं","এখনও কোনো প্রস্তাব নেই"],"None confirmed yet this month":["इस माह अभी कोई पुष्ट नहीं","এই মাসে এখনও কোনোটি নিশ্চিত নয়"],"None yet":["अभी कोई नहीं","এখনও নেই"],"Not a breach":["उल्लंघन नहीं","লঙ্ঘন নয়"],"not decided yet":["अभी निर्णय नहीं","এখনও সিদ্ধান্ত হয়নি"],"not found":["नहीं मिला","পাওয়া যায়নি"],"not heard":["नहीं सुना","শোনা যায়নি"],"Not required":["आवश्यक नहीं","দরকার নেই"],"not reviewed (auto-cleared":["समीक्षा नहीं (अपने-आप हटाया","পর্যালোচনা হয়নি (নিজে থেকে সরানো"],"not reviewed yet":["अभी समीक्षा नहीं","এখনও পর্যালোচনা হয়নি"],"Not set up yet (GitHub key needed":["अभी सेट नहीं (GitHub कुंजी चाहिए","এখনও সেট হয়নি (GitHub কী দরকার"],"NOT uploaded":["अपलोड नहीं","আপলোড হয়নি"],"Not-a-breach":["उल्लंघन-नहीं","লঙ্ঘন-নয়"],"Noted only (not counted":["केवल नोट (गिना नहीं जाता","শুধু নোট (গোনা হয় না"],"nothing (or almost nothing) recorded, or the call is cut off":["कुछ भी (या लगभग कुछ भी) रिकॉर्ड नहीं, या कॉल बीच में कटी","কিছুই (বা প্রায় কিছুই) রেকর্ড হয়নি, বা কল মাঝপথে কাটা"],"Nothing to listen to again":["फिर सुनने को कुछ नहीं","আবার শোনার কিছু নেই"],"Nothing to show":["दिखाने को कुछ नहीं","দেখানোর কিছু নেই"],"Nothing to show for this selection":["इस चयन के लिए दिखाने को कुछ नहीं","এই বাছাইয়ে দেখানোর কিছু নেই"],"Official":["अधिकारी","আধিকারিক"],"Officials":["अधिकारी","আধিকারিক"],"Older recordings stay judged by the old SOP; items still waiting from before that date were withdrawn":["पुरानी रिकॉर्डिंग पुरानी SOP से ही आँकी जाती हैं; उस तारीख से पहले के बाकी आइटम वापस ले लिए गए","পুরোনো রেকর্ডিং পুরোনো SOP অনুযায়ীই বিচার হয়; সেই তারিখের আগের বাকি আইটেম প্রত্যাহার করা হয়েছে"],"On time":["समय पर","সময়মতো"],"One entry per recording. Showing recordings from":["हर रिकॉर्डिंग की एक प्रविष्टि। इस तारीख से रिकॉर्डिंग दिख रही हैं:","প্রতি রেকর্ডিংয়ে একটি এন্ট্রি। এই তারিখ থেকে রেকর্ডিং দেখানো হচ্ছে:"],"One entry per recording. Showing recordings from #-#-# onwards":["हर रिकॉर्डिंग की एक प्रविष्टि। #-#-# से आगे की रिकॉर्डिंग दिख रही हैं","প্রতি রেকর্ডিংয়ে একটি এন্ট্রি। #-#-# থেকে রেকর্ডিং দেখানো হচ্ছে"],"only":["केवल","শুধু"],"Only for clips the tool got badly wrong. Decisions already taken are kept where the same item is found again":["केवल उन क्लिप के लिए जिन्हें टूल ने बहुत गलत समझा। जहाँ वही आइटम फिर मिले, वहाँ लिए गए निर्णय बने रहते हैं","শুধু সেই ক্লিপের জন্য যা টুল খুব ভুল বুঝেছে। একই আইটেম আবার পাওয়া গেলে আগের সিদ্ধান্ত থেকে যায়"],"Opening":["गेट खोलना","গেট খোলা"],"Other":["अन्य","অন্য"],"Other side":["दूसरा पक्ष","অপর পক্ষ"],"Overridden":["बदला गया","বদলানো হয়েছে"],"override":["बदलें","বদলান"],"Override":["बदलें","বদলান"],"Override a locked decision":["लॉक निर्णय बदलें","লক করা সিদ্ধান্ত বদলান"],"Override needs a reason of at least # characters":["बदलने के लिए कम से कम # अक्षर का कारण चाहिए","বদলাতে অন্তত # অক্ষরের কারণ দরকার"],"Pattern across all":["सभी में पैटर्न","সবগুলোর প্যাটার্ন"],"Pattern across all # calls – for information only; decisions are taken call by call below":["सभी # कॉल का पैटर्न – केवल जानकारी के लिए; निर्णय नीचे हर कॉल पर अलग से लिए जाते हैं","সব # টি কলের প্যাটার্ন – শুধু জানার জন্য; সিদ্ধান্ত নিচে প্রতিটি কল ধরে নেওয়া হয়"],"PDF downloaded":["PDF डाउनलोड हुआ","PDF ডাউনলোড হয়েছে"],"PDF downloaded and saved to Reports":["PDF डाउनलोड हुआ और रिपोर्ट में सेव हुआ","PDF ডাউনলোড হয়েছে এবং রিপোর্টে রাখা হয়েছে"],"PDF failed":["PDF नहीं बना","PDF তৈরি হয়নি"],"PDF of the calls matching these filters":["इन फ़िल्टरों से मेल खाती कॉल का PDF","এই ফিল্টারের সাথে মেলা কলের PDF"],"Play this call":["यह कॉल चलाएँ","এই কলটি চালান"],"Please give a proper reason (at least # characters":["कृपया उचित कारण दें (कम से कम # अक्षर","দয়া করে উপযুক্ত কারণ দিন (অন্তত # অক্ষর"],"Preparing":["तैयार हो रहा है","তৈরি হচ্ছে"],"Preparing PDF":["PDF तैयार हो रहा है","PDF তৈরি হচ্ছে"],"Previous":["पिछला","আগের"],"Private numbers":["प्राइवेट नंबर","প্রাইভেট নম্বর"],"Private numbers given by both and repeated back exactly":["दोनों ने प्राइवेट नंबर दिए और ठीक-ठीक दोहराए","দুজনেই প্রাইভেট নম্বর দিয়েছেন এবং হুবহু পুনরাবৃত্তি করেছেন"],"Private numbers not exchanged / not repeated back (advice":["प्राइवेट नंबर नहीं बदले / नहीं दोहराए (सूचना कॉल","প্রাইভেট নম্বর বিনিময় / পুনরাবৃত্তি হয়নি (সূচনা কল"],"Processed calls of the last # days by station. \"Compliant\" = calls with no SOP gap found":["पिछले # दिनों की प्रोसेस हुई कॉल, स्टेशनवार। \"अनुपालन सही\" = जिन कॉल में SOP की कोई कमी नहीं मिली","গত # দিনের প্রসেস হওয়া কল, স্টেশন অনুযায়ী। \"নিয়ম মেনেছে\" = যে কলে SOP-এর কোনো ত্রুটি পাওয়া যায়নি"],"Re-apply the current rules to all processed clips? No AI credit is used; decisions already taken are kept":["सभी प्रोसेस हुई क्लिप पर वर्तमान नियम फिर लागू करें? AI क्रेडिट नहीं लगेगा; लिए गए निर्णय बने रहेंगे","সব প্রসেস হওয়া ক্লিপে বর্তমান নিয়ম আবার প্রয়োগ করবেন? AI ক্রেডিট লাগবে না; নেওয়া সিদ্ধান্ত থেকে যাবে"],"Re-apply the rules (no AI cost":["नियम फिर लागू करें (AI खर्च नहीं","নিয়ম আবার প্রয়োগ করুন (AI খরচ নেই"],"Re-applying the rules":["नियम फिर लागू हो रहे हैं","নিয়ম আবার প্রয়োগ হচ্ছে"],"Re-check finished – items updated with the corrections":["दोबारा जाँच पूरी – आइटम सुधारों के साथ अद्यतन","আবার যাচাই শেষ – আইটেম সংশোধন সহ হালনাগাদ"],"Re-check started for":["दोबारा जाँच शुरू:","আবার যাচাই শুরু:"],"Re-listen to this day's clips (uses AI credit":["इस दिन की क्लिप फिर सुनें (AI क्रेडिट लगेगा","এই দিনের ক্লিপ আবার শুনুন (AI ক্রেডিট লাগবে"],"Re-listening to clips":["क्लिप फिर सुनी जा रही हैं","ক্লিপ আবার শোনা হচ্ছে"],"Reason":["कारण","কারণ"],"Reason / note":["कारण / नोट","কারণ / নোট"],"Reason / reference":["कारण / संदर्भ","কারণ / সূত্র"],"Reason for override (compulsory":["बदलने का कारण (अनिवार्य","বদলানোর কারণ (বাধ্যতামূলক"],"Reason for rejecting this suggestion (optional":["यह सुझाव अस्वीकार करने का कारण (वैकल्पिक","এই প্রস্তাব বাতিলের কারণ (ঐচ্ছিক"],"recent clip(s) not processed yet – they will be picked up by the next run":["हाल की क्लिप अभी प्रोसेस नहीं हुईं – अगली रन में ली जाएँगी","টি সাম্প্রতিক ক্লিপ এখনও প্রসেস হয়নি – পরের রানে নেওয়া হবে"],"Rechecked":["फिर जाँची गई","আবার যাচাই হয়েছে"],"Rechecked by the tool":["टूल ने फिर जाँचा","টুল আবার যাচাই করেছে"],"Recording date":["रिकॉर्डिंग की तारीख","রেকর্ডিংয়ের তারিখ"],"recording(s) waiting (# items) for all dates":["रिकॉर्डिंग बाकी (# आइटम) – सभी तारीखें","টি রেকর্ডিং অপেক্ষায় (# টি আইটেম) – সব তারিখ"],"recording(s) waiting for review":["रिकॉर्डिंग समीक्षा हेतु बाकी","টি রেকর্ডিং পর্যালোচনার অপেক্ষায়"],"recording(s) waiting for review (# items) in the dates / station chosen on the Review tab":["रिकॉर्डिंग समीक्षा हेतु बाकी (# आइटम) – समीक्षा टैब पर चुनी तारीखों / स्टेशन में","টি রেকর্ডিং পর্যালোচনার অপেক্ষায় (# টি আইটেম) – পর্যালোচনা ট্যাবে বাছা তারিখ / স্টেশনে"],"recording(s) with the new instructions? This uses about":["रिकॉर्डिंग नए निर्देशों से? इसमें लगभग इतना खर्च होगा:","টি রেকর্ডিং নতুন নির্দেশে? এতে প্রায় খরচ হবে:"],"recording(s). Progress is on the Home page":["रिकॉर्डिंग। प्रगति होम पेज पर है","টি রেকর্ডিং। অগ্রগতি হোম পাতায়"],"Recordings of":["इस दिन की रिकॉर्डिंग","এই দিনের রেকর্ডিং"],"recordings re-checked":["रिकॉर्डिंग दोबारा जाँची गईं","টি রেকর্ডিং আবার যাচাই হয়েছে"],"Reject":["अस्वीकार करें","বাতিল করুন"],"remove":["हटाएँ","সরান"],"Reports":["रिपोर्ट","রিপোর্ট"],"Required (a miss is a breach":["आवश्यक (छूटना उल्लंघन है","বাধ্যতামূলক (বাদ গেলে লঙ্ঘন"],"Review":["समीक्षा","পর্যালোচনা"],"Review now starts from":["समीक्षा अब इस तारीख से:","পর্যালোচনা এখন এই তারিখ থেকে:"],"Review starts from":["समीक्षा इस तारीख से","পর্যালোচনা এই তারিখ থেকে"],"Reviewer":["समीक्षक","পর্যালোচক"],"Reviews done by officials":["अधिकारियों द्वारा की गई समीक्षा","আধিকারিকদের করা পর্যালোচনা"],"Role":["भूमिका","ভূমিকা"],"Rule":["नियम","নিয়ম"],"Running":["चल रही है","চলছে"],"Runs are due at #:#, #:#, #:#, #:# and #:#. If this stays, press \"Fetch new clips\" below or tell the administrator":["रन #:#, #:#, #:#, #:# और #:# बजे होनी चाहिए। यह बना रहे तो नीचे \"नई क्लिप जाँचें\" दबाएँ या एडमिन को बताएँ","রান হওয়ার কথা #:#, #:#, #:#, #:# ও #:# এ। এটি থেকে গেলে নিচে \"নতুন ক্লিপ খুঁজুন\" চাপুন বা অ্যাডমিনকে জানান"],"s · tool quality":["से. · टूल गुणवत्ता","সে. · টুলের মান"],"Save":["सेव करें","সংরক্ষণ করুন"],"Save SOP":["SOP सेव करें","SOP সংরক্ষণ করুন"],"Save: not a breach":["सेव: उल्लंघन नहीं","সংরক্ষণ: লঙ্ঘন নয়"],"saved by":["सेव किया:","সংরক্ষণ করেছেন:"],"Saved designations (suggestions only — any designation can be typed":["सेव पदनाम (केवल सुझाव — कोई भी पदनाम लिखा जा सकता है","সংরক্ষিত পদবি (শুধু প্রস্তাব — যে কোনো পদবি লেখা যায়"],"Saved with your name. Applied at the next check (or press \"Apply corrections & re-check now\"); the letter then counts the clip for that gate and day":["आपके नाम से सेव हुआ। अगली जाँच में लागू होगा (या \"सुधार लागू करें और अभी दोबारा जाँचें\" दबाएँ); फिर पत्र उस गेट और दिन के लिए क्लिप गिनेगा","আপনার নামে সংরক্ষিত। পরের যাচাইয়ে প্রয়োগ হবে (বা \"সংশোধন প্রয়োগ করে এখনই আবার যাচাই করুন\" চাপুন); তারপর চিঠি সেই গেট ও দিনের জন্য ক্লিপ গুনবে"],"Saved. Applied at the next check":["सेव हुआ। अगली जाँच में लागू होगा","সংরক্ষিত। পরের যাচাইয়ে প্রয়োগ হবে"],"Saved. Re-checking all recordings with the new SOP (no AI cost) – about # minutes":["सेव हुआ। नई SOP से सभी रिकॉर्डिंग दोबारा जाँची जा रही हैं (AI खर्च नहीं) – लगभग # मिनट","সংরক্ষিত। নতুন SOP দিয়ে সব রেকর্ডিং আবার যাচাই হচ্ছে (AI খরচ নেই) – প্রায় # মিনিট"],"Saved. The official can now log in with a code sent to that email":["सेव हुआ। अधिकारी अब उस ईमेल पर भेजे कोड से लॉग इन कर सकते हैं","সংরক্ষিত। আধিকারিক এখন সেই ইমেলে পাঠানো কোড দিয়ে লগ ইন করতে পারবেন"],"Saved. The re-check starts as soon as the running check finishes":["सेव हुआ। चल रही जाँच पूरी होते ही दोबारा जाँच शुरू होगी","সংরক্ষিত। চলমান যাচাই শেষ হলেই আবার যাচাই শুরু হবে"],"Scheduled":["निर्धारित","নির্ধারিত"],"Select a file on the left":["बाईं ओर से फ़ाइल चुनें","বাঁদিক থেকে একটি ফাইল বেছে নিন"],"Select a recording on the left":["बाईं ओर से रिकॉर्डिंग चुनें","বাঁদিক থেকে একটি রেকর্ডিং বেছে নিন"],"Sending":["भेजा जा रहा है","পাঠানো হচ্ছে"],"Sent for recheck":["फिर जाँच हेतु भेजा","আবার যাচাইয়ে পাঠানো"],"Show":["दिखाएँ","দেখান"],"Size":["आकार","আকার"],"SM did not give complete train details":["SM ने ट्रेन का पूरा विवरण नहीं दिया","SM ট্রেনের পুরো বিবরণ দেননি"],"SM gives the line (UP/DN or line name":["SM लाइन बताते हैं (UP/DN या लाइन का नाम","SM লাইন বলেন (UP/DN বা লাইনের নাম"],"SM gives the time":["SM समय बताते हैं","SM সময় বলেন"],"SM gives the train number (not for goods / non-scheduled trains":["SM ट्रेन नंबर बताते हैं (माल / गैर-निर्धारित ट्रेन के लिए नहीं","SM ট্রেন নম্বর বলেন (মালগাড়ি / অনির্ধারিত ট্রেনের জন্য নয়"],"SOP in force":["लागू SOP","চালু SOP"],"SOP item":["SOP बिंदु","SOP বিষয়"],"SOP: Gateman repeats all four items verbatim (train number digit-for-digit":["SOP: गेटमैन चारों बातें हूबहू दोहराते हैं (ट्रेन नंबर अंक-दर-अंक","SOP: গেটম্যান চারটি বিষয় হুবহু পুনরাবৃত্তি করেন (ট্রেন নম্বর অঙ্ক ধরে ধরে"],"SOP: Private numbers exchanged and each repeated back by the other party (e.g. SM: # / GM: # ka # / SM":["SOP: प्राइवेट नंबर का आदान-प्रदान और हर नंबर दूसरा पक्ष दोहराए (जैसे SM: # / GM: # ka # / SM","SOP: প্রাইভেট নম্বর বিনিময় এবং প্রতিটি নম্বর অপর পক্ষ পুনরাবৃত্তি করবেন (যেমন SM: # / GM: # ka # / SM"],"SOP: SM states all four items: train number, train name, direction, line":["SOP: SM चारों बातें बताते हैं: ट्रेन नंबर, ट्रेन का नाम, दिशा, लाइन","SOP: SM চারটি বিষয় বলেন: ট্রেন নম্বর, ট্রেনের নাম, দিক, লাইন"],"spot-check of learned fix":["सीखे हुए सुधार का स्पॉट-चेक","শেখা সংশোধনের স্পট-চেক"],"Starting":["शुरू हो रहा है","শুরু হচ্ছে"],"Station":["स्टेशन","স্টেশন"],"Station / LC":["स्टेशन / LC","স্টেশন / LC"],"Station Master":["स्टेशन मास्टर","স্টেশন মাস্টার"],"Station Master did not state: train name, direction":["स्टेशन मास्टर ने नहीं बताया: ट्रेन का नाम, दिशा","স্টেশন মাস্টার বলেননি: ট্রেনের নাম, দিক"],"Station Master said":["स्टेशन मास्टर ने कहा","স্টেশন মাস্টার বলেছেন"],"station not found":["स्टेशन नहीं मिला","স্টেশন পাওয়া যায়নি"],"Station summary":["स्टेशन सारांश","স্টেশন সারাংশ"],"Status":["स्थिति","অবস্থা"],"still need a decision before moving on":["पर आगे बढ़ने से पहले निर्णय बाकी है","এগোনোর আগে সিদ্ধান্ত বাকি"],"Stop":["रोकें","থামান"],"Stop the running check? Clips already finished are kept; the rest wait for the next run":["चल रही जाँच रोकें? पूरी हुई क्लिप रखी जाएँगी; बाकी अगली रन का इंतज़ार करेंगी","চলমান যাচাই থামাবেন? শেষ হওয়া ক্লিপ রাখা থাকবে; বাকিগুলো পরের রানের অপেক্ষায় থাকবে"],"Stopping":["रोका जा रहा है","থামানো হচ্ছে"],"Suggestion rejected":["सुझाव अस्वीकार","প্রস্তাব বাতিল"],"Suggestions from repeated \"Not a breach":["बार-बार \"उल्लंघन नहीं","বারবার \"লঙ্ঘন নয়"],"Swap SM / Gateman for this whole call":["पूरी कॉल में SM / गेटमैन अदला-बदली करें","পুরো কলে SM / গেটম্যান অদলবদল করুন"],"switch off":["बंद करें","বন্ধ করুন"],"switch on":["चालू करें","চালু করুন"],"talk is there but cannot be made out. Both go into the daily letter, on separate rows":["बात है पर समझ नहीं आती। दोनों दैनिक पत्र में अलग-अलग पंक्तियों में जाते हैं","কথা আছে কিন্তু বোঝা যায় না। দুটোই দৈনিক চিঠিতে আলাদা সারিতে যায়"],"the audio is fine; the clip is listened to again in the next run and its calls come up for normal review":["ऑडियो ठीक है; अगली रन में क्लिप फिर सुनी जाएगी और उसकी कॉल सामान्य समीक्षा में आएँगी","অডিও ঠিক আছে; পরের রানে ক্লিপ আবার শোনা হবে এবং তার কল সাধারণ পর্যালোচনায় আসবে"],"the date or the gate could not be read from the file name":["फ़ाइल के नाम से तारीख या गेट पढ़ा नहीं जा सका","ফাইলের নাম থেকে তারিখ বা গেট পড়া যায়নি"],"The first decision locks the clip; changing it later needs a written reason, and both decisions stay in the history":["पहला निर्णय क्लिप को लॉक कर देता है; बाद में बदलने के लिए लिखित कारण चाहिए, और दोनों निर्णय इतिहास में रहते हैं","প্রথম সিদ্ধান্ত ক্লিপ লক করে দেয়; পরে বদলাতে লিখিত কারণ লাগে, আর দুটি সিদ্ধান্তই ইতিহাসে থাকে"],"The old SOP is still in force. Set the date below and save to bring the new SOP into force":["पुरानी SOP अभी लागू है। नई SOP लागू करने के लिए नीचे तारीख चुनकर सेव करें","পুরোনো SOP এখনও চালু। নতুন SOP চালু করতে নিচে তারিখ দিয়ে সংরক্ষণ করুন"],"the oldest from":["सबसे पुरानी:","সবচেয়ে পুরোনো:"],"The original decision stays in the history":["मूल निर्णय इतिहास में रहता है","মূল সিদ্ধান্ত ইতিহাসে থাকে"],"The re-check has been started; items update when it finishes":["दोबारा जाँच शुरू हो गई; पूरी होने पर आइटम अद्यतन होंगे","আবার যাচাই শুরু হয়েছে; শেষ হলে আইটেম হালনাগাদ হবে"],"The tool could not use these recordings, so they were not checked against the SOP. Listen and decide":["टूल इन रिकॉर्डिंग का उपयोग नहीं कर सका, इसलिए इन्हें SOP से नहीं जाँचा गया। सुनकर निर्णय लें","টুল এই রেকর্ডিংগুলো ব্যবহার করতে পারেনি, তাই SOP দিয়ে যাচাই হয়নি। শুনে সিদ্ধান্ত নিন"],"This call is on hold until its correction is re-checked":["सुधार की दोबारा जाँच तक यह कॉल रुकी है","সংশোধন আবার যাচাই না হওয়া পর্যন্ত এই কল আটকে আছে"],"This call was corrected by":["इस कॉल में सुधार किया:","এই কল সংশোধন করেছেন:"],"This decision is locked":["यह निर्णय लॉक है","এই সিদ্ধান্ত লক করা"],"This item was marked":["यह आइटम चिह्नित था:","এই আইটেম চিহ্নিত ছিল:"],"This recording has no Drive reference yet; it will after the next check":["इस रिकॉर्डिंग का अभी Drive संदर्भ नहीं है; अगली जाँच के बाद होगा","এই রেকর্ডিংয়ের এখনও Drive সূত্র নেই; পরের যাচাইয়ের পরে হবে"],"This will re-listen to":["यह फिर सुनेगा:","এটি আবার শুনবে:"],"times":["बार","বার"],"to":["तक","পর্যন্ত"],"To":["तक","পর্যন্ত"],"To fix one line, change its speaker in the transcript below. Each fix is saved with your name at once; all waiting fixes are then re-checked together in one run (no AI cost":["एक पंक्ति ठीक करने के लिए नीचे ट्रांसक्रिप्ट में उसका वक्ता बदलें। हर सुधार तुरंत आपके नाम से सेव होता है; फिर सभी बाकी सुधार एक रन में एक साथ दोबारा जाँचे जाते हैं (AI खर्च नहीं","একটি লাইন ঠিক করতে নিচের ট্রান্সক্রিপ্টে তার বক্তা বদলান। প্রতিটি সংশোধন সঙ্গে সঙ্গে আপনার নামে সংরক্ষিত হয়; তারপর সব বাকি সংশোধন একটি রানে একসাথে আবার যাচাই হয় (AI খরচ নেই"],"to review":["समीक्षा हेतु","পর্যালোচনার জন্য"],"Today":["आज","আজ"],"tool found the audio unclear":["टूल को ऑडियो अस्पष्ट लगा","টুলের কাছে অডিও অস্পষ্ট"],"tool said":["टूल ने कहा","টুল বলেছিল"],"tool unsure":["टूल अनिश्चित","টুল নিশ্চিত নয়"],"tool unsure – please listen":["टूल अनिश्चित – कृपया सुनें","টুল নিশ্চিত নয় – দয়া করে শুনুন"],"Train":["ट्रेन","ট্রেন"],"Train name":["ट्रेन का नाम","ট্রেনের নাম"],"Train name is not checked. A \"no confirmation call found\" is not a breach. A time counts only when it is clearly a clock time. A private number said back with different digits (# for #) is a breach":["ट्रेन का नाम नहीं जाँचा जाता। \"पुष्टि कॉल नहीं मिली\" उल्लंघन नहीं है। समय तभी गिना जाता है जब वह स्पष्ट रूप से घड़ी का समय हो। प्राइवेट नंबर अलग अंकों से दोहराना (# की जगह #) उल्लंघन है","ট্রেনের নাম যাচাই হয় না। \"নিশ্চিতকরণ কল পাওয়া যায়নি\" লঙ্ঘন নয়। সময় তখনই গোনা হয় যখন তা স্পষ্টভাবে ঘড়ির সময়। প্রাইভেট নম্বর অন্য অঙ্কে পুনরাবৃত্তি করা (# এর বদলে #) লঙ্ঘন"],"Train number":["ट्रेन नंबर","ট্রেন নম্বর"],"Transcript wrong":["ट्रांसक्रिप्ट गलत","ট্রান্সক্রিপ্ট ভুল"],"Unclear":["अस्पष्ट","অস্পষ্ট"],"under the item. \"Later\" does not lock":["आइटम के नीचे। \"बाद में\" लॉक नहीं करता","আইটেমের নিচে। \"পরে\" লক করে না"],"Updated":["अद्यतन","হালনাগাদ"],"Updating the upload position":["अपलोड स्थिति अद्यतन हो रही है","আপলোড অবস্থা হালনাগাদ হচ্ছে"],"Upload position":["अपलोड स्थिति","আপলোড অবস্থা"],"uploaded":["अपलोड","আপলোড"],"uploaded file(s) need a manual check":["अपलोड फ़ाइलों की हाथ से जाँच आवश्यक","টি আপলোড ফাইল হাতে যাচাই দরকার"],"Uploaded in the last # days. The date and / or gate could not be read from the file name or folder. Nothing is hidden: give the missing details and the next check processes the clip and the letter counts it":["पिछले # दिनों में अपलोड। फ़ाइल के नाम या फ़ोल्डर से तारीख और / या गेट नहीं पढ़ा जा सका। कुछ भी छिपाया नहीं गया: छूटा विवरण दें, अगली जाँच क्लिप प्रोसेस करेगी और पत्र उसे गिनेगा","গত # দিনে আপলোড। ফাইলের নাম বা ফোল্ডার থেকে তারিখ এবং / বা গেট পড়া যায়নি। কিছুই লুকানো নেই: বাদ পড়া তথ্য দিন, পরের যাচাই ক্লিপ প্রসেস করবে এবং চিঠি তা গুনবে"],"Uploaded late":["देर से अपलोड","দেরিতে আপলোড"],"Uploaded late (upload time":["देर से अपलोड (अपलोड का समय","দেরিতে আপলোড (আপলোডের সময়"],"Uploaded on time":["समय पर अपलोड","সময়মতো আপলোড"],"Use after a rule change or a fix to station / gate names. Decisions already taken are kept":["नियम बदलने या स्टेशन / गेट नाम सुधारने के बाद उपयोग करें। लिए गए निर्णय बने रहते हैं","নিয়ম বদলানো বা স্টেশন / গেটের নাম ঠিক করার পরে ব্যবহার করুন। নেওয়া সিদ্ধান্ত থেকে যায়"],"Use another email / send again":["दूसरा ईमेल / फिर भेजें","অন্য ইমেল / আবার পাঠান"],"Use this if S&T uploaded late and you don't want to wait for the next automatic check. It costs nothing unless there are new clips":["यदि S&T ने देर से अपलोड किया है और आप अगली स्वचालित जाँच का इंतज़ार नहीं करना चाहते तो इसका उपयोग करें। नई क्लिप न हों तो कोई खर्च नहीं","S&T দেরিতে আপলোড করলে এবং পরের স্বয়ংক্রিয় যাচাইয়ের অপেক্ষা করতে না চাইলে এটি ব্যবহার করুন। নতুন ক্লিপ না থাকলে কোনো খরচ নেই"],"Waiting for decision":["निर्णय बाकी","সিদ্ধান্তের অপেক্ষায়"],"Waiting for review":["समीक्षा हेतु बाकी","পর্যালোচনার অপেক্ষায়"],"Week":["सप्ताह","সপ্তাহ"],"Last 7 days":["पिछले 7 दिन","গত 7 দিন"],"were listened to with the old instructions (who said the time, goods train). They are checked under the new SOP from their transcript; listening again is more accurate and costs about":["पुराने निर्देशों से सुनी गई थीं (समय किसने कहा, माल गाड़ी)। इन्हें ट्रांसक्रिप्ट से नई SOP पर जाँचा जाता है; फिर से सुनना अधिक सटीक है और लगभग इतना खर्च होगा:","পুরোনো নির্দেশে শোনা হয়েছিল (সময় কে বলেছেন, মালগাড়ি)। ট্রান্সক্রিপ্ট থেকে নতুন SOP-তে যাচাই হয়; আবার শোনা বেশি নির্ভুল এবং খরচ প্রায়:"],"When":["कब","কখন"],"Who said this line":["यह पंक्ति किसने कही","এই লাইন কে বলেছেন"],"will be withdrawn. Confirmed breaches and issued letters stay as they are":["वापस ले लिया जाएगा। पुष्ट उल्लंघन और जारी पत्र जैसे हैं वैसे रहेंगे","প্রত্যাহার করা হবে। নিশ্চিত লঙ্ঘন ও জারি করা চিঠি যেমন আছে তেমন থাকবে"],"With gap":["कमी वाली","ত্রুটি সহ"],"with the upload time":["अपलोड के समय के साथ","আপলোডের সময় সহ"],"Withdrawn by recheck":["दोबारा जाँच से वापस","আবার যাচাইয়ে প্রত্যাহার"],"withdrawn by recheck":["दोबारा जाँच से वापस","আবার যাচাইয়ে প্রত্যাহার"],"Yes":["हाँ","হ্যাঁ"],"yes":["हाँ","হ্যাঁ"],"You are changing it to":["आप इसे बदल रहे हैं:","আপনি এটি বদলাচ্ছেন:"],"You can switch it off later":["आप इसे बाद में बंद कर सकते हैं","পরে এটি বন্ধ করতে পারবেন"],"You have logged out":["आप लॉग आउट हो गए हैं","আপনি লগ আউট হয়েছেন"],"UP":["UP","UP"],"Every item still waiting for review from before":["इस तारीख से पहले का समीक्षा हेतु बाकी हर आइटम","এই তারিখের আগের পর্যালোচনার অপেক্ষায় থাকা প্রতিটি আইটেম"],"Note (needed for Other":["नोट (\"अन्य\" के लिए आवश्यक","নোট (\"অন্য\"-র জন্য দরকার"],"Language":["भाषा","ভাষা"],"SM states the train number and direction (UP/DN":["SM ट्रेन नंबर और दिशा (UP/DN) बताते हैं (","SM ট্রেন নম্বর ও দিক (UP/DN) বলেন ("],"GM repeats the train number (digit-for-digit) and direction (UP/DN":["गेटमैन ट्रेन नंबर (अंक-दर-अंक) और दिशा दोहराते हैं (UP/DN","গেটম্যান ট্রেন নম্বর (অঙ্ক ধরে ধরে) ও দিক পুনরাবৃত্তি করেন (UP/DN"],"Private numbers exchanged and each repeated back by the other party (e.g. SM: # / GM: # ka # / SM":["प्राइवेट नंबर का आदान-प्रदान और हर नंबर दूसरा पक्ष दोहराए (जैसे SM: # / GM: # ka # / SM","প্রাইভেট নম্বর বিনিময় এবং প্রতিটি নম্বর অপর পক্ষ পুনরাবৃত্তি করবেন (যেমন SM: # / GM: # ka # / SM"],"Gateman's 'gate closed' message incomplete":["गेटमैन का 'गेट बंद' संदेश अधूरा","গেটম্যানের 'গেট বন্ধ' বার্তা অসম্পূর্ণ"],"SM did not acknowledge the gate closure":["SM ने गेट बंद होने की पावती नहीं दी","SM গেট বন্ধের প্রাপ্তি স্বীকার করেননি"],"Private numbers not exchanged / not repeated back (closure":["प्राइवेट नंबर नहीं बदले / नहीं दोहराए (पुष्टि कॉल","প্রাইভেট নম্বর বিনিময় / পুনরাবৃত্তি হয়নি (নিশ্চিতকরণ কল"],"Private numbers exchanged again for the closure, each repeated back by the other party":["पुष्टि के लिए प्राइवेट नंबर फिर से बदले गए, हर नंबर दूसरे पक्ष ने दोहराया","নিশ্চিতকরণের জন্য আবার প্রাইভেট নম্বর বিনিময়, প্রতিটি অপর পক্ষ পুনরাবৃত্তি করেছেন"],"No gate-closure call found for this train":["इस ट्रेन के लिए गेट बंद होने की कॉल नहीं मिली","এই ট্রেনের জন্য গেট বন্ধের কল পাওয়া যায়নি"],"Closure call exists for every advice call (gate closure was confirmed at all":["हर सूचना कॉल के लिए पुष्टि कॉल है (गेट बंद होने की पुष्टि हुई","প্রতিটি সূচনা কলের জন্য নিশ্চিতকরণ কল আছে (গেট বন্ধ নিশ্চিত হয়েছে"],"Train name not stated / not repeated (not counted":["ट्रेन का नाम नहीं बताया / नहीं दोहराया (गिना नहीं जाता","ট্রেনের নাম বলা / পুনরাবৃত্তি হয়নি (গোনা হয় না"],"Train name is not mandatory. A miss is noted for information only; it is not a breach and is not in the letter or PDF":["ट्रेन का नाम अनिवार्य नहीं। छूटना केवल जानकारी हेतु नोट होता है; यह उल्लंघन नहीं है और पत्र या PDF में नहीं आता","ট্রেনের নাম বাধ্যতামূলক নয়। বাদ গেলে শুধু তথ্য হিসেবে নোট হয়; এটি লঙ্ঘন নয়, চিঠি বা PDF-এ আসে না"],"Gate opening communicated":["गेट खोलने की सूचना दी गई","গেট খোলার খবর দেওয়া হয়েছে"],"Gate opening: no PN needed. Record only that opening was communicated":["गेट खोलना: PN आवश्यक नहीं। केवल दर्ज करें कि खोलने की सूचना दी गई","গেট খোলা: PN দরকার নেই। শুধু নথিভুক্ত করুন যে খোলার খবর দেওয়া হয়েছে"],"Gate / station not identified":["गेट / स्टेशन की पहचान नहीं बताई","গেট / স্টেশন পরিচয় দেওয়া হয়নি"],"Identity: parties identify the gate number / station at the start of the call":["पहचान: कॉल की शुरुआत में दोनों पक्ष गेट नंबर / स्टेशन बताते हैं","পরিচয়: কলের শুরুতে দুই পক্ষ গেট নম্বর / স্টেশন বলেন"],"Time not stated":["समय नहीं बताया","সময় বলা হয়নি"],"Time of the message is stated and repeated":["संदेश का समय बताया और दोहराया जाता है","বার্তার সময় বলা ও পুনরাবৃত্তি করা হয়"],"Unrelated talk / indiscipline":["असंबंधित बातचीत / अनुशासनहीनता","অপ্রাসঙ্গিক কথা / শৃঙ্খলাভঙ্গ"],"No unrelated chatter, casual talk or abusive language during the exchange":["बातचीत के दौरान कोई असंबंधित गपशप, हल्की बात या अपशब्द नहीं","কথোপকথনের সময় কোনো অপ্রাসঙ্গিক আড্ডা, হালকা কথা বা গালিগালাজ নয়"],"Unclear communication":["अस्पष्ट संचार","অস্পষ্ট যোগাযোগ"],"Message is clear and unambiguous; no 'kya?', repeated 'hello', or long pauses indicating poor audibility":["संदेश स्पष्ट और असंदिग्ध है; 'क्या?', बार-बार 'हैलो' या लंबे विराम नहीं जो खराब आवाज़ दर्शाते हैं","বার্তা স্পষ্ট ও দ্ব্যর্থহীন; 'ক্যা?', বারবার 'হ্যালো' বা দীর্ঘ বিরতি নেই যা খারাপ শোনার ইঙ্গিত দেয়"],"Gate did not get the full message":["गेट को पूरा संदेश नहीं मिला","গেট পুরো বার্তা পায়নি"],"Where one SM handles several gates, each gate gets the full message (not just a PN exchange after the first gate":["जहाँ एक SM कई गेट सँभालते हैं, हर गेट को पूरा संदेश मिले (पहले गेट के बाद केवल PN आदान-प्रदान नहीं","যেখানে একজন SM কয়েকটি গেট সামলান, প্রতিটি গেট পুরো বার্তা পাবে (প্রথম গেটের পরে শুধু PN বিনিময় নয়"],"SM did not give the train details (information call":["SM ने ट्रेन का विवरण नहीं दिया (सूचना कॉल","SM ট্রেনের বিবরণ দেননি (সূচনা কল"],"SM relays the full train number, the line (UP/DN or line name) and the time to the gateman. Train number not required for goods / non-scheduled trains":["SM गेटमैन को पूरा ट्रेन नंबर, लाइन (UP/DN या लाइन का नाम) और समय बताते हैं। माल / गैर-निर्धारित ट्रेन के लिए ट्रेन नंबर आवश्यक नहीं","SM গেটম্যানকে পুরো ট্রেন নম্বর, লাইন (UP/DN বা লাইনের নাম) ও সময় বলেন। মালগাড়ি / অনির্ধারিত ট্রেনের জন্য ট্রেন নম্বর লাগবে না"],"Private numbers not exchanged / not repeated back exactly (information call":["प्राइवेट नंबर नहीं बदले / ठीक-ठीक नहीं दोहराए (सूचना कॉल","প্রাইভেট নম্বর বিনিময় / হুবহু পুনরাবৃত্তি হয়নি (সূচনা কল"],"Both give their private number and each repeats the other's number exactly":["दोनों अपना प्राइवेट नंबर देते हैं और हर कोई दूसरे का नंबर ठीक-ठीक दोहराता है","দুজনেই নিজের প্রাইভেট নম্বর দেন এবং প্রত্যেকে অপরের নম্বর হুবহু পুনরাবৃত্তি করেন"],"Gateman did not give the train details (confirmation call":["गेटमैन ने ट्रेन का विवरण नहीं दिया (पुष्टि कॉल","গেটম্যান ট্রেনের বিবরণ দেননি (নিশ্চিতকরণ কল"],"Gateman relays the full train number, the line (UP/DN or line name) and the time to the SM. Train number not required for goods / non-scheduled trains":["गेटमैन SM को पूरा ट्रेन नंबर, लाइन (UP/DN या लाइन का नाम) और समय बताते हैं। माल / गैर-निर्धारित ट्रेन के लिए ट्रेन नंबर आवश्यक नहीं","গেটম্যান SM-কে পুরো ট্রেন নম্বর, লাইন (UP/DN বা লাইনের নাম) ও সময় বলেন। মালগাড়ি / অনির্ধারিত ট্রেনের জন্য ট্রেন নম্বর লাগবে না"],"Private numbers not exchanged / not repeated back exactly (confirmation call":["प्राइवेट नंबर नहीं बदले / ठीक-ठीक नहीं दोहराए (पुष्टि कॉल","প্রাইভেট নম্বর বিনিময় / হুবহু পুনরাবৃত্তি হয়নি (নিশ্চিতকরণ কল"],"Private numbers not exchanged / not repeated back exactly (other call":["प्राइवेट नंबर नहीं बदले / ठीक-ठीक नहीं दोहराए (अन्य कॉल","প্রাইভেট নম্বর বিনিময় / হুবহু পুনরাবৃত্তি হয়নি (অন্য কল"],"In every call (gate opening and any other call too) both give their private number and each repeats the other's number exactly":["हर कॉल में (गेट खोलना और कोई अन्य कॉल भी) दोनों अपना प्राइवेट नंबर देते हैं और हर कोई दूसरे का नंबर ठीक-ठीक दोहराता है","প্রতিটি কলে (গেট খোলা ও অন্য যে কোনো কলেও) দুজনেই নিজের প্রাইভেট নম্বর দেন এবং প্রত্যেকে অপরের নম্বর হুবহু পুনরাবৃত্তি করেন"],"Tool misheard":["टूल ने गलत सुना","টুল ভুল শুনেছে"],"Local train name":["लोकल ट्रेन का नाम","লোকাল ট্রেনের নাম"],"No train passed / cancelled":["कोई ट्रेन नहीं गुज़री / रद्द","কোনো ট্রেন যায়নি / বাতিল"],"Wrong gate / call":["गलत गेट / कॉल","ভুল গেট / কল"],"Acceptable practice":["स्वीकार्य तरीका","গ্রহণযোগ্য রীতি"],"This will re-listen to # clip(s) of #-#-# and use AI credit. Continue":["यह #-#-# की # क्लिप फिर सुनेगा और AI क्रेडिट लगेगा। जारी रखें","এটি #-#-# এর # টি ক্লিপ আবার শুনবে এবং AI ক্রেডিট খরচ হবে। চালিয়ে যাবেন"],"Every item still waiting for review from before #-#-# will be withdrawn. Confirmed breaches and issued letters stay as they are":["#-#-# से पहले का समीक्षा हेतु बाकी हर आइटम वापस ले लिया जाएगा। पुष्ट उल्लंघन और जारी पत्र जैसे हैं वैसे रहेंगे","#-#-# এর আগের পর্যালোচনার অপেক্ষায় থাকা প্রতিটি আইটেম প্রত্যাহার করা হবে। নিশ্চিত লঙ্ঘন ও জারি করা চিঠি যেমন আছে তেমন থাকবে"],"Listen again to # recording(s) with the new instructions? This uses about ₹# of AI credit":["# रिकॉर्डिंग नए निर्देशों से फिर सुनें? इसमें लगभग ₹# का AI क्रेडिट लगेगा","# টি রেকর্ডিং নতুন নির্দেশে আবার শুনবেন? এতে প্রায় ₹# এর AI ক্রেডিট লাগবে"],"A check is already going on. Your corrections will be taken by the next run automatically":["एक जाँच पहले से चल रही है। आपके सुधार अगली रन में अपने-आप ले लिए जाएँगे","একটি যাচাই ইতিমধ্যে চলছে। আপনার সংশোধন পরের রানে নিজে থেকে নেওয়া হবে"],"A check is going on. Try again when it has finished":["एक जाँच चल रही है। पूरी होने पर फिर कोशिश करें","একটি যাচাই চলছে। শেষ হলে আবার চেষ্টা করুন"],"A code was sent less than a minute ago. Please check your inbox (and spam folder":["एक मिनट से कम पहले कोड भेजा गया था। कृपया इनबॉक्स (और स्पैम फ़ोल्डर) देखें (","এক মিনিটেরও কম আগে কোড পাঠানো হয়েছে। দয়া করে ইনবক্স (ও স্প্যাম ফোল্ডার) দেখুন ("],"A run is already in progress":["एक रन पहले से चल रही है","একটি রান ইতিমধ্যে চলছে"],"Please wait for it to finish":["कृपया उसके पूरा होने तक प्रतीक्षा करें","দয়া করে শেষ হওয়া পর্যন্ত অপেক্ষা করুন"],"Call not found":["कॉल नहीं मिली","কল পাওয়া যায়নি"],"Choose a date":["तारीख चुनें","তারিখ বেছে নিন"],"Choose the date from which the new SOP applies":["वह तारीख चुनें जिससे नई SOP लागू होगी","যে তারিখ থেকে নতুন SOP চালু হবে তা বেছে নিন"],"Daily email limit reached. Please try again tomorrow or ask the administrator":["दैनिक ईमेल सीमा पूरी। कृपया कल फिर कोशिश करें या एडमिन से कहें","দৈনিক ইমেল সীমা পূর্ণ। দয়া করে কাল আবার চেষ্টা করুন বা অ্যাডমিনকে বলুন"],"Enter a designation":["पदनाम लिखें","পদবি লিখুন"],"Enter a valid email address":["सही ईमेल पता लिखें","সঠিক ইমেল ঠিকানা লিখুন"],"Give the reason / reference for the SOP change":["SOP बदलने का कारण / संदर्भ दें","SOP বদলের কারণ / সূত্র দিন"],"Give the recording date and / or the gate":["रिकॉर्डिंग की तारीख और / या गेट दें","রেকর্ডিংয়ের তারিখ এবং / বা গেট দিন"],"Item not found (it may have been rechecked). Reload the page":["आइटम नहीं मिला (शायद दोबारा जाँचा गया)। पेज फिर लोड करें","আইটেম পাওয়া যায়নি (হয়তো আবার যাচাই হয়েছে)। পাতা আবার লোড করুন"],"LOGIN: Please log in":["कृपया लॉग इन करें","দয়া করে লগ ইন করুন"],"Please log in":["कृपया लॉग इन करें","দয়া করে লগ ইন করুন"],"Your email is no longer registered":["आपका ईमेल अब पंजीकृत नहीं है","আপনার ইমেল আর নথিভুক্ত নেই"],"Your login has expired. Please log in again":["आपका लॉग इन समाप्त हो गया। कृपया फिर लॉग इन करें","আপনার লগ ইন মেয়াদ শেষ। দয়া করে আবার লগ ইন করুন"],"Name and designation are required":["नाम और पदनाम आवश्यक हैं","নাম ও পদবি দরকার"],"No new SOP saved yet":["अभी कोई नई SOP सेव नहीं हुई","এখনও কোনো নতুন SOP সংরক্ষিত হয়নি"],"No run is going on":["कोई रन नहीं चल रही","কোনো রান চলছে না"],"Only an administrator can do this":["यह केवल एडमिन कर सकते हैं","এটি কেবল অ্যাডমিন করতে পারেন"],"Only an administrator can run a recheck":["दोबारा जाँच केवल एडमिन चला सकते हैं","আবার যাচাই কেবল অ্যাডমিন চালাতে পারেন"],"Only the administrator or an official allowed to edit the SOP can do this":["यह केवल एडमिन या SOP बदलने की अनुमति वाले अधिकारी कर सकते हैं","এটি কেবল অ্যাডমিন বা SOP বদলানোর অনুমতিপ্রাপ্ত আধিকারিক করতে পারেন"],"Only the administrator or the person who started this run can stop it":["इस रन को केवल एडमिन या शुरू करने वाले व्यक्ति रोक सकते हैं","এই রান কেবল অ্যাডমিন বা যিনি শুরু করেছেন তিনিই থামাতে পারেন"],"Recording not found":["रिकॉर्डिंग नहीं मिली","রেকর্ডিং পাওয়া যায়নি"],"The automatic run is updating the register right now. Please try again in a minute":["स्वचालित रन अभी रजिस्टर अद्यतन कर रही है। कृपया एक मिनट बाद फिर कोशिश करें","স্বয়ংক্রিয় রান এখন রেজিস্টার হালনাগাদ করছে। দয়া করে এক মিনিট পরে আবার চেষ্টা করুন"],"The code has expired or was never sent. Please ask for a new code":["कोड की अवधि समाप्त या भेजा ही नहीं गया। कृपया नया कोड माँगें","কোডের মেয়াদ শেষ বা পাঠানোই হয়নি। দয়া করে নতুন কোড চান"],"This call was corrected and is waiting for its re-check. Decide after the re-check, so the decision is on the corrected result":["इस कॉल में सुधार हुआ है और दोबारा जाँच बाकी है। दोबारा जाँच के बाद निर्णय लें, ताकि निर्णय सुधरे परिणाम पर हो","এই কল সংশোধন হয়েছে এবং আবার যাচাইয়ের অপেক্ষায়। আবার যাচাইয়ের পরে সিদ্ধান্ত নিন, যাতে সিদ্ধান্ত সংশোধিত ফলাফলে হয়"],"This email is not registered. Please ask the administrator to add you":["यह ईमेल पंजीकृत नहीं है। कृपया एडमिन से आपको जोड़ने को कहें","এই ইমেল নথিভুক্ত নয়। দয়া করে অ্যাডমিনকে আপনাকে যোগ করতে বলুন"],"This email is not registered":["यह ईमेल पंजीकृत नहीं है","এই ইমেল নথিভুক্ত নয়"],"Too many wrong codes. Please ask for a new code":["बहुत बार गलत कोड। कृपया नया कोड माँगें","অনেকবার ভুল কোড। দয়া করে নতুন কোড চান"],"Wrong code":["गलत कोड","ভুল কোড"],"attempt(s) left":["प्रयास बाकी","বার চেষ্টা বাকি"],"You cannot delete your own login":["आप अपना लॉग इन नहीं हटा सकते","আপনি নিজের লগ ইন মুছতে পারবেন না"],"You cannot remove your own admin access":["आप अपना एडमिन अधिकार नहीं हटा सकते","আপনি নিজের অ্যাডমিন অধিকার সরাতে পারবেন না"],"The GitHub key is not set up yet (Script properties > GITHUB_TOKEN":["GitHub कुंजी अभी सेट नहीं है (Script properties > GITHUB_TOKEN","GitHub কী এখনও সেট হয়নি (Script properties > GITHUB_TOKEN"],"To override it, give a proper reason (at least # characters":["बदलने के लिए उचित कारण दें (कम से कम # अक्षर","বদলাতে উপযুক্ত কারণ দিন (অন্তত # অক্ষর"],"This audio decision is locked":["यह ऑडियो निर्णय लॉक है","এই অডিও সিদ্ধান্ত লক করা"],"Train type":["ट्रेन का प्रकार","ট্রেনের ধরন"],"SOP: SM did not give complete train details":["SOP: SM ने ट्रेन का पूरा विवरण नहीं दिया","SOP: SM ট্রেনের পুরো বিবরণ দেননি"],"SOP: SM states the train number and direction (UP/DN":["SOP: SM ट्रेन नंबर और दिशा (UP/DN) बताते हैं (","SOP: SM ট্রেন নম্বর ও দিক (UP/DN) বলেন ("],"SOP: Gateman did not repeat the train details":["SOP: गेटमैन ने ट्रेन का विवरण नहीं दोहराया","SOP: গেটম্যান ট্রেনের বিবরণ পুনরাবৃত্তি করেননি"],"SOP: GM repeats the train number (digit-for-digit) and direction (UP/DN":["SOP: गेटमैन ट्रेन नंबर (अंक-दर-अंक) और दिशा दोहराते हैं (UP/DN","SOP: গেটম্যান ট্রেন নম্বর (অঙ্ক ধরে ধরে) ও দিক পুনরাবৃত্তি করেন (UP/DN"],"SOP: Gateman's 'gate closed' message incomplete":["SOP: गेटमैन का 'गेट बंद' संदेश अधूरा","SOP: গেটম্যানের 'গেট বন্ধ' বার্তা অসম্পূর্ণ"],"SOP: SM did not acknowledge the gate closure":["SOP: SM ने गेट बंद होने की पावती नहीं दी","SOP: SM গেট বন্ধের প্রাপ্তি স্বীকার করেননি"],"SOP: Private numbers not exchanged / not repeated back (closure":["SOP: प्राइवेट नंबर नहीं बदले / नहीं दोहराए (पुष्टि कॉल","SOP: প্রাইভেট নম্বর বিনিময় / পুনরাবৃত্তি হয়নি (নিশ্চিতকরণ কল"],"SOP: Private numbers exchanged again for the closure, each repeated back by the other party":["SOP: पुष्टि के लिए प्राइवेट नंबर फिर से बदले गए, हर नंबर दूसरे पक्ष ने दोहराया","SOP: নিশ্চিতকরণের জন্য আবার প্রাইভেট নম্বর বিনিময়, প্রতিটি অপর পক্ষ পুনরাবৃত্তি করেছেন"],"SOP: No gate-closure call found for this train":["SOP: इस ट्रेन के लिए गेट बंद होने की कॉल नहीं मिली","SOP: এই ট্রেনের জন্য গেট বন্ধের কল পাওয়া যায়নি"],"SOP: Closure call exists for every advice call (gate closure was confirmed at all":["SOP: हर सूचना कॉल के लिए पुष्टि कॉल है (गेट बंद होने की पुष्टि हुई","SOP: প্রতিটি সূচনা কলের জন্য নিশ্চিতকরণ কল আছে (গেট বন্ধ নিশ্চিত হয়েছে"],"SOP: Train name not stated / not repeated (not counted":["SOP: ट्रेन का नाम नहीं बताया / नहीं दोहराया (गिना नहीं जाता","SOP: ট্রেনের নাম বলা / পুনরাবৃত্তি হয়নি (গোনা হয় না"],"SOP: Train name is not mandatory. A miss is noted for information only; it is not a breach and is not in the letter or PDF":["SOP: ट्रेन का नाम अनिवार्य नहीं। छूटना केवल जानकारी हेतु नोट होता है; यह उल्लंघन नहीं है और पत्र या PDF में नहीं आता","SOP: ট্রেনের নাম বাধ্যতামূলক নয়। বাদ গেলে শুধু তথ্য হিসেবে নোট হয়; এটি লঙ্ঘন নয়, চিঠি বা PDF-এ আসে না"],"SOP: Gate opening communicated":["SOP: गेट खोलने की सूचना दी गई","SOP: গেট খোলার খবর দেওয়া হয়েছে"],"SOP: Gate opening: no PN needed. Record only that opening was communicated":["SOP: गेट खोलना: PN आवश्यक नहीं। केवल दर्ज करें कि खोलने की सूचना दी गई","SOP: গেট খোলা: PN দরকার নেই। শুধু নথিভুক্ত করুন যে খোলার খবর দেওয়া হয়েছে"],"SOP: Gate / station not identified":["SOP: गेट / स्टेशन की पहचान नहीं बताई","SOP: গেট / স্টেশন পরিচয় দেওয়া হয়নি"],"SOP: Identity: parties identify the gate number / station at the start of the call":["SOP: पहचान: कॉल की शुरुआत में दोनों पक्ष गेट नंबर / स्टेशन बताते हैं","SOP: পরিচয়: কলের শুরুতে দুই পক্ষ গেট নম্বর / স্টেশন বলেন"],"SOP: Time not stated":["SOP: समय नहीं बताया","SOP: সময় বলা হয়নি"],"SOP: Time of the message is stated and repeated":["SOP: संदेश का समय बताया और दोहराया जाता है","SOP: বার্তার সময় বলা ও পুনরাবৃত্তি করা হয়"],"SOP: Unrelated talk / indiscipline":["SOP: असंबंधित बातचीत / अनुशासनहीनता","SOP: অপ্রাসঙ্গিক কথা / শৃঙ্খলাভঙ্গ"],"SOP: No unrelated chatter, casual talk or abusive language during the exchange":["SOP: बातचीत के दौरान कोई असंबंधित गपशप, हल्की बात या अपशब्द नहीं","SOP: কথোপকথনের সময় কোনো অপ্রাসঙ্গিক আড্ডা, হালকা কথা বা গালিগালাজ নয়"],"SOP: Unclear communication":["SOP: अस्पष्ट संचार","SOP: অস্পষ্ট যোগাযোগ"],"SOP: Message is clear and unambiguous; no 'kya?', repeated 'hello', or long pauses indicating poor audibility":["SOP: संदेश स्पष्ट और असंदिग्ध है; 'क्या?', बार-बार 'हैलो' या लंबे विराम नहीं जो खराब आवाज़ दर्शाते हैं","SOP: বার্তা স্পষ্ট ও দ্ব্যর্থহীন; 'ক্যা?', বারবার 'হ্যালো' বা দীর্ঘ বিরতি নেই যা খারাপ শোনার ইঙ্গিত দেয়"],"SOP: Gate did not get the full message":["SOP: गेट को पूरा संदेश नहीं मिला","SOP: গেট পুরো বার্তা পায়নি"],"SOP: Where one SM handles several gates, each gate gets the full message (not just a PN exchange after the first gate":["SOP: जहाँ एक SM कई गेट सँभालते हैं, हर गेट को पूरा संदेश मिले (पहले गेट के बाद केवल PN आदान-प्रदान नहीं","SOP: যেখানে একজন SM কয়েকটি গেট সামলান, প্রতিটি গেট পুরো বার্তা পাবে (প্রথম গেটের পরে শুধু PN বিনিময় নয়"],"SOP: SM did not give the train details (information call":["SOP: SM ने ट्रेन का विवरण नहीं दिया (सूचना कॉल","SOP: SM ট্রেনের বিবরণ দেননি (সূচনা কল"],"SOP: SM relays the full train number, the line (UP/DN or line name) and the time to the gateman. Train number not required for goods / non-scheduled trains":["SOP: SM गेटमैन को पूरा ट्रेन नंबर, लाइन (UP/DN या लाइन का नाम) और समय बताते हैं। माल / गैर-निर्धारित ट्रेन के लिए ट्रेन नंबर आवश्यक नहीं","SOP: SM গেটম্যানকে পুরো ট্রেন নম্বর, লাইন (UP/DN বা লাইনের নাম) ও সময় বলেন। মালগাড়ি / অনির্ধারিত ট্রেনের জন্য ট্রেন নম্বর লাগবে না"],"SOP: Private numbers not exchanged / not repeated back exactly (information call":["SOP: प्राइवेट नंबर नहीं बदले / ठीक-ठीक नहीं दोहराए (सूचना कॉल","SOP: প্রাইভেট নম্বর বিনিময় / হুবহু পুনরাবৃত্তি হয়নি (সূচনা কল"],"SOP: Both give their private number and each repeats the other's number exactly":["SOP: दोनों अपना प्राइवेट नंबर देते हैं और हर कोई दूसरे का नंबर ठीक-ठीक दोहराता है","SOP: দুজনেই নিজের প্রাইভেট নম্বর দেন এবং প্রত্যেকে অপরের নম্বর হুবহু পুনরাবৃত্তি করেন"],"SOP: Gateman did not give the train details (confirmation call":["SOP: गेटमैन ने ट्रेन का विवरण नहीं दिया (पुष्टि कॉल","SOP: গেটম্যান ট্রেনের বিবরণ দেননি (নিশ্চিতকরণ কল"],"SOP: Gateman relays the full train number, the line (UP/DN or line name) and the time to the SM. Train number not required for goods / non-scheduled trains":["SOP: गेटमैन SM को पूरा ट्रेन नंबर, लाइन (UP/DN या लाइन का नाम) और समय बताते हैं। माल / गैर-निर्धारित ट्रेन के लिए ट्रेन नंबर आवश्यक नहीं","SOP: গেটম্যান SM-কে পুরো ট্রেন নম্বর, লাইন (UP/DN বা লাইনের নাম) ও সময় বলেন। মালগাড়ি / অনির্ধারিত ট্রেনের জন্য ট্রেন নম্বর লাগবে না"],"SOP: Private numbers not exchanged / not repeated back exactly (confirmation call":["SOP: प्राइवेट नंबर नहीं बदले / ठीक-ठीक नहीं दोहराए (पुष्टि कॉल","SOP: প্রাইভেট নম্বর বিনিময় / হুবহু পুনরাবৃত্তি হয়নি (নিশ্চিতকরণ কল"],"SOP: Private numbers not exchanged / not repeated back exactly (other call":["SOP: प्राइवेट नंबर नहीं बदले / ठीक-ठीक नहीं दोहराए (अन्य कॉल","SOP: প্রাইভেট নম্বর বিনিময় / হুবহু পুনরাবৃত্তি হয়নি (অন্য কল"],"SOP: In every call (gate opening and any other call too) both give their private number and each repeats the other's number exactly":["SOP: हर कॉल में (गेट खोलना और कोई अन्य कॉल भी) दोनों अपना प्राइवेट नंबर देते हैं और हर कोई दूसरे का नंबर ठीक-ठीक दोहराता है","SOP: প্রতিটি কলে (গেট খোলা ও অন্য যে কোনো কলেও) দুজনেই নিজের প্রাইভেট নম্বর দেন এবং প্রত্যেকে অপরের নম্বর হুবহু পুনরাবৃত্তি করেন"],"e.g. AEN/BWN":["जैसे AEN/BWN","যেমন AEN/BWN"],"train":["ट्रेन","ট্রেন"],"item":["आइटम","টি আইটেম"],"items":["आइटम","টি আইটেম"],"Examples":["उदाहरण","উদাহরণ"],"tool quality":["टूल गुणवत्ता","টুলের মান"],"silent":["मौन","নীরব"],"poor":["खराब","খারাপ"],"good":["अच्छी","ভালো"],"SM acknowledged":["SM ने पावती दी","SM প্রাপ্তি স্বীকার করেছেন"],"SM acknowledges the closure verbatim (repeats the train number and 'gate closed":["SM गेट बंद होने की हूबहू पावती देते हैं (ट्रेन नंबर दोहराकर कहते हैं: 'गेट बंद","SM হুবহু গেট বন্ধের প্রাপ্তি স্বীকার করেন (ট্রেন নম্বর পুনরাবৃত্তি করে বলেন: 'গেট বন্ধ"],"SOP: SM acknowledges the closure verbatim (repeats the train number and 'gate closed":["SOP: SM गेट बंद होने की हूबहू पावती देते हैं (ट्रेन नंबर दोहराकर कहते हैं: 'गेट बंद","SOP: SM হুবহু গেট বন্ধের প্রাপ্তি স্বীকার করেন (ট্রেন নম্বর পুনরাবৃত্তি করে বলেন: 'গেট বন্ধ"],"Decisions for Call # of":["कॉल # के निर्णय, कुल","কল # এর সিদ্ধান্ত, মোট"],"automatic check did not run":["बजे की स्वचालित जाँच नहीं चली","টার স্বয়ংক্রিয় যাচাই চলেনি"],"last run":["पिछली रन","শেষ রান"],"hours ago":["घंटे पहले","ঘণ্টা আগে"],"The #:# automatic check did not run":["#:# बजे की स्वचालित जाँच नहीं चली","#:# টার স্বয়ংক্রিয় যাচাই চলেনি"],"last run #-#-# #:#, # hours ago":["पिछली रन #-#-# #:#, # घंटे पहले","শেষ রান #-#-# #:#, # ঘণ্টা আগে"],"Line (UP/DN or line name":["लाइन (UP/DN या लाइन का नाम","লাইন (UP/DN বা লাইনের নাম"],"Time":["समय","সময়"],"Private numbers (exact repeat":["प्राइवेट नंबर (हूबहू दोहराना","প্রাইভেট নম্বর (হুবহু পুনরাবৃত্তি"],"SM acknowledging":["SM की पावती","SM-এর প্রাপ্তি স্বীকার"],"correction(s) waiting. They are applied together: automatically after # minutes with no review activity, or with the next scheduled check":["सुधार बाकी हैं। ये एक साथ लागू होते हैं: # मिनट तक कोई समीक्षा न होने पर अपने-आप, या अगली निर्धारित जाँच के साथ","টি সংশোধন অপেক্ষায়। এগুলো একসাথে প্রয়োগ হয়: # মিনিট কোনো পর্যালোচনা না হলে নিজে থেকে, অথবা পরের নির্ধারিত যাচাইয়ের সাথে"],"calls":["कॉल","টি কল"],"clip(s) processed":["क्लिप प्रोसेस हुईं","টি ক্লিপ প্রসেস হয়েছে"],"Last check finished #-#-# #:#":["पिछली जाँच पूरी #-#-# #:#","শেষ যাচাই সম্পূর্ণ #-#-# #:#"],"only PN ** repeated back; the other party's PN not repeated":["केवल PN ** दोहराया; दूसरे पक्ष का PN नहीं दोहराया","শুধু PN ** পুনরাবৃত্তি; অপর পক্ষের PN পুনরাবৃত্তি হয়নি"],"only PN # repeated back; the other party's PN not repeated":["केवल PN # दोहराया; दूसरे पक्ष का PN नहीं दोहराया","শুধু PN # পুনরাবৃত্তি; অপর পক্ষের PN পুনরাবৃত্তি হয়নি"]};
+Object.assign(I18N, {"Settings": ["सेटिंग्स", "সেটিংস"], "Super-admin": ["सुपर-एडमिन", "সুপার-অ্যাডমিন"], "Super-admin only": ["केवल सुपर-एडमिन", "শুধু সুপার-অ্যাডমিন"], "Login log": ["लॉगिन लॉग", "লগইন লগ"], "Who is logged in now": ["अभी कौन लॉग इन है", "এখন কে লগ ইন আছেন"], "Logged in": ["लॉग इन", "লগ ইন"], "Device": ["डिवाइस", "ডিভাইস"], "Valid until": ["कब तक मान्य", "কতক্ষণ বৈধ"], "Log out": ["लॉग आउट", "লগ আউট"], "When": ["कब", "কখন"], "What": ["क्या", "কী"], "Detail": ["विवरण", "বিবরণ"], "Everything": ["सब कुछ", "সবকিছু"], "Show": ["दिखाएँ", "দেখান"], "SOP approvals": ["SOP स्वीकृतियाँ", "SOP অনুমোদন"], "Approve": ["स्वीकृत करें", "অনুমোদন করুন"], "Reject": ["अस्वीकार करें", "প্রত্যাখ্যান করুন"], "Send for approval": ["स्वीकृति के लिए भेजें", "অনুমোদনের জন্য পাঠান"], "Save SOP": ["SOP सेव करें", "SOP সংরক্ষণ করুন"], "SOP in force": ["लागू SOP", "চালু SOP"], "Now": ["अभी", "এখন"], "Proposed": ["प्रस्तावित", "প্রস্তাবিত"], "Item": ["मद", "বিষয়"], "Required (a miss is a breach": ["अनिवार्य (छूटना उल्लंघन है", "বাধ্যতামূলক (বাদ পড়লে লঙ্ঘন"], "Noted only (not counted": ["केवल दर्ज (गिना नहीं जाता", "শুধু নথিভুক্ত (গোনা হয় না"], "Not checked": ["जाँचा नहीं जाता", "যাচাই হয় না"], "Closing – information call (SM tells the gateman to close": ["बंद करना – सूचना कॉल (SM गेटमैन को बंद करने को कहते हैं", "বন্ধ করা – সূচনা কল (SM গেটম্যানকে বন্ধ করতে বলেন"], "Closing – confirmation call (gateman reports the gate closed": ["बंद करना – पुष्टि कॉल (गेटमैन गेट बंद होने की सूचना देते हैं", "বন্ধ করা – নিশ্চিতকরণ কল (গেটম্যান গেট বন্ধের খবর দেন"], "Gate opening (gateman asks, SM authorises": ["गेट खोलना (गेटमैन पूछते हैं, SM अनुमति देते हैं", "গেট খোলা (গেটম্যান চান, SM অনুমতি দেন"], "Any other call": ["कोई अन्य कॉल", "অন্য যে কোনো কল"], "Sequence of calls": ["कॉल का क्रम", "কলের ক্রম"], "SM gives the train number (not for goods / non-scheduled trains": ["SM ट्रेन नंबर बताते हैं (माल / गैर-निर्धारित ट्रेन के लिए नहीं", "SM ট্রেন নম্বর বলেন (মালগাড়ি / অনির্ধারিত ট্রেনের জন্য নয়"], "SM gives the line / direction (UP/DN or line name": ["SM लाइन / दिशा बताते हैं (UP/DN या लाइन का नाम", "SM লাইন / দিক বলেন (UP/DN বা লাইনের নাম"], "SM gives the time": ["SM समय बताते हैं", "SM সময় বলেন"], "SM gives a private number": ["SM प्राइवेट नंबर देते हैं", "SM প্রাইভেট নম্বর দেন"], "Private number said back by the other side": ["दूसरी ओर से प्राइवेट नंबर दोहराया गया", "অন্য পক্ষ প্রাইভেট নম্বর পুনরাবৃত্তি করেছেন"], "Private numbers said back by the other side": ["दूसरी ओर से प्राइवेट नंबर दोहराए गए", "অন্য পক্ষ প্রাইভেট নম্বর পুনরাবৃত্তি করেছেন"], "Gateman says the gate is closed": ["गेटमैन बताते हैं कि गेट बंद है", "গেটম্যান বলেন গেট বন্ধ"], "Gateman gives a private number": ["गेटमैन प्राइवेट नंबर देते हैं", "গেটম্যান প্রাইভেট নম্বর দেন"], "Gateman gives the train number": ["गेटमैन ट्रेन नंबर बताते हैं", "গেটম্যান ট্রেন নম্বর বলেন"], "Gateman gives the line / direction": ["गेटमैन लाइन / दिशा बताते हैं", "গেটম্যান লাইন / দিক বলেন"], "Gateman confirms all trains have passed completely (tail lamp / last vehicle": ["गेटमैन पुष्टि करते हैं कि सभी ट्रेनें पूरी तरह निकल गईं (टेल लैंप / अंतिम वाहन", "গেটম্যান নিশ্চিত করেন সব ট্রেন পুরোপুরি চলে গেছে (টেল ল্যাম্প / শেষ গাড়ি"], "Private numbers given by both (gateman asking, SM authorising": ["दोनों ने प्राइवेट नंबर दिए (गेटमैन पूछते हुए, SM अनुमति देते हुए", "দুজনেই প্রাইভেট নম্বর দিয়েছেন (গেটম্যান চেয়ে, SM অনুমতি দিয়ে"], "Private numbers given by both": ["दोनों ने प्राइवेट नंबर दिए", "দুজনেই প্রাইভেট নম্বর দিয়েছেন"], "Gate (normally open to road) reported closed twice with no opening permission call between – the reviewer confirms": ["गेट (सामान्यतः सड़क के लिए खुला) दो बार बंद बताया गया, बीच में खोलने की अनुमति की कॉल नहीं – समीक्षक पुष्टि करते हैं", "গেট (সাধারণত রাস্তার জন্য খোলা) দুবার বন্ধ বলা হয়েছে, মাঝে খোলার অনুমতির কল নেই – পর্যালোচক নিশ্চিত করেন"], "Gate closed said": ["गेट बंद कहा गया", "গেট বন্ধ বলা হয়েছে"], "SM's private number": ["SM का प्राइवेट नंबर", "SM-এর প্রাইভেট নম্বর"], "Gateman's private number": ["गेटमैन का प्राइवेट नंबर", "গেটম্যানের প্রাইভেট নম্বর"], "Private number said back (noted": ["प्राइवेट नंबर दोहराया गया (केवल दर्ज", "প্রাইভেট নম্বর পুনরাবৃত্তি (শুধু নথিভুক্ত"], "Time (noted": ["समय (केवल दर्ज", "সময় (শুধু নথিভুক্ত"], "Train number (noted": ["ट्रेन नंबर (केवल दर्ज", "ট্রেন নম্বর (শুধু নথিভুক্ত"], "Line (noted": ["लाइन (केवल दर्ज", "লাইন (শুধু নথিভুক্ত"], "All trains passed completely": ["सभी ट्रेनें पूरी तरह निकलीं", "সব ট্রেন পুরোপুরি চলে গেছে"], "Gateman's private number (asking to open": ["गेटमैन का प्राइवेट नंबर (खोलने की अनुमति माँगते हुए", "গেটম্যানের প্রাইভেট নম্বর (খোলার অনুমতি চেয়ে"], "SM's private number (authorising": ["SM का प्राइवेट नंबर (अनुमति देते हुए", "SM-এর প্রাইভেট নম্বর (অনুমতি দিয়ে"], "Gate opening calls": ["गेट खोलने की कॉल", "গেট খোলার কল"], "Other calls": ["अन्य कॉल", "অন্যান্য কল"], "Stations controlling more than one NI LC gate": ["एक से अधिक NI LC गेट नियंत्रित करने वाले स्टेशन", "একাধিক NI LC গেট নিয়ন্ত্রণকারী স্টেশন"], "Learned fixes in force": ["लागू सीखे हुए सुधार", "চালু শেখা সংশোধন"], "Learned fixes": ["सीखे हुए सुधार", "শেখা সংশোধন"], "Your change goes to the super-admin for approval. It is not in force until approved": ["आपका बदलाव स्वीकृति के लिए सुपर-एडमिन को जाता है। स्वीकृति तक यह लागू नहीं होता", "আপনার পরিবর্তন অনুমোদনের জন্য সুপার-অ্যাডমিনের কাছে যায়। অনুমোদন না হওয়া পর্যন্ত চালু হয় না"], "Sent to the super-admin for approval": ["स्वीकृति के लिए सुपर-एडमिन को भेजा गया", "অনুমোদনের জন্য সুপার-অ্যাডমিনের কাছে পাঠানো হয়েছে"]});   // SOP 3 / Settings (31-12-2026)
+var LIDX = {hi: 0, bn: 1};
+function trCore_(s){
+  var m = s.match(/^([^A-Za-z]*)([\s\S]*?)([^A-Za-z]*)$/); if (!m || !m[2]) return null;
+  var nums = [], key = m[2].replace(/\s+/g, ' ').replace(/\d+/g, function(d){ nums.push(d); return '#'; });
+  var e = I18N[key]; if (!e) return null;
+  var i = 0, t = e[LIDX[LANG]].replace(/#/g, function(){ return i < nums.length ? nums[i++] : '#'; });
+  return m[1] + t + m[3];
+}
+/** English text -> chosen language (unknown text is returned unchanged) */
+function tr(s){
+  if (LANG === 'en' || s == null || !/[A-Za-z]/.test(s)) return s;
+  s = String(s); var t = trCore_(s); if (t != null) return t;
+  var parts = s.split(/([.?!:;]\s+|\n+|\s·\s|\s\|\s)/), hit = false;          // try sentence by sentence
+  if (parts.length > 1) { for (var i = 0; i < parts.length; i += 2) { var p = parts[i] && trCore_(parts[i]); if (p != null) { parts[i] = p; hit = true; } } if (hit) return parts.join(''); }
+  return s;
+}
+function skipNode_(el){ return !el || !!el.closest('script,style,textarea,.notr,.utt'); }
+function trText_(n){
+  if (skipNode_(n.parentElement)) return;
+  var cur = n.nodeValue; if (n.__en === undefined || cur !== n.__tr) n.__en = cur;
+  var t = LANG === 'en' ? n.__en : tr(n.__en); n.__tr = t; if (t !== cur) n.nodeValue = t;
+}
+function trAttr_(el, a){
+  var cur = el.getAttribute(a); if (cur == null || skipNode_(el)) return;
+  el.__en = el.__en || {}; el.__tra = el.__tra || {};
+  if (el.__en[a] === undefined || cur !== el.__tra[a]) el.__en[a] = cur;
+  var t = LANG === 'en' ? el.__en[a] : tr(el.__en[a]); el.__tra[a] = t; if (t !== cur) el.setAttribute(a, t);
+}
+function trTree_(root){
+  if (root.nodeType === 3) { trText_(root); return; }
+  if (root.nodeType !== 1) return;
+  var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n; while ((n = w.nextNode())) trText_(n);
+  [root].concat([].slice.call(root.querySelectorAll('[placeholder],[title]'))).forEach(function(el){ if (el.getAttribute) { trAttr_(el, 'placeholder'); trAttr_(el, 'title'); } });
+}
+var TROBS = new MutationObserver(function(ms){
+  ms.forEach(function(m){
+    if (m.type === 'characterData') trText_(m.target);
+    else if (m.type === 'attributes') trAttr_(m.target, m.attributeName);
+    else m.addedNodes.forEach(trTree_);
+  });
+});
+function langSel(){
+  return '<select class="langsel notr" onchange="setLang(this.value)" title="Language / भाषा / ভাষা">' +
+    [['en', 'English'], ['hi', 'हिन्दी'], ['bn', 'বাংলা']].map(function(o){ return '<option value="' + o[0] + '"' + (o[0] === LANG ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>';
+}
+function setLang(l){
+  LANG = l; try { localStorage.setItem('lc_lang', l); } catch (e) {}
+  document.documentElement.lang = l;
+  document.querySelectorAll('.langsel').forEach(function(s){ s.value = l; });
+  trTree_(document.body);
+}
+(function(){
+  var c = window.confirm, a = window.alert;
+  window.confirm = function(m){ return c.call(window, tr(m)); };
+  window.alert = function(m){ return a.call(window, tr(m)); };
+  document.documentElement.lang = LANG;
+  TROBS.observe(document.body, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'title']});
+})();
+
+// ---------------- basics ----------------
+var D = null, TAB = 'home', TOKEN = null, AUDIO = {}, CALLCACHE = {};
+var F = {status: 'pending', station: '', from: '', to: '', unsure: true};
+var SEL = null, CUR = 0, OPEN_REJECT = null;
+var DEC = {confirmed: 'Confirmed breach', rejected: 'Not a breach', listen: 'Listen again later'}, FINAL = {confirmed: 1, rejected: 1};
+var ADEC = {empty: 'Empty / incomplete', unclear: 'Unclear', ok_recheck: 'Audio OK – sent for recheck', rechecked: 'Rechecked by the tool'};
+
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function q(s){ return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+function secs(t){ var p = String(t || '0:0').split(':'); return (+p[0]) * 60 + (+p[1] || 0); }
+function dmy(iso){ var p = String(iso || '').split('-'); return p.length === 3 && p[0].length === 4 ? p[2] + '-' + p[1] + '-' + p[0] : (iso || ''); }
+function isoToday(off){ var d = new Date(); d.setDate(d.getDate() + (off || 0)); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function $(id){ return document.getElementById(id); }
+function toast(t){ var x = document.createElement('div'); x.className = 'toast'; x.textContent = t; document.body.appendChild(x); setTimeout(function(){ x.remove(); }, 3500); }
+function store(k, v){ try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+function load_(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+/** Call a server function with the login token. Returns a promise. */
+function api(fn){
+  var args = Array.prototype.slice.call(arguments, 1);
+  return new Promise(function(res, rej){
+    var r = google.script.run.withSuccessHandler(res).withFailureHandler(function(e){
+      var m = (e && e.message) || String(e);
+      if (m.indexOf('LOGIN:') >= 0) { showLogin(m.replace(/^.*LOGIN:\s*/, '')); return; }
+      rej(new Error(m));
+    });
+    r[fn].apply(r, [TOKEN].concat(args));
+  });
+}
+function apiNoToken(fn){
+  var args = Array.prototype.slice.call(arguments, 1);
+  return new Promise(function(res, rej){ var r = google.script.run.withSuccessHandler(res).withFailureHandler(function(e){ rej(new Error((e && e.message) || String(e))); }); r[fn].apply(r, args); });
+}
+function download(r){
+  var bin = atob(r.b64), arr = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  var url = URL.createObjectURL(new Blob([arr], {type: r.mime})), a = document.createElement('a');
+  a.href = url; a.download = r.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(url); }, 30000);
+}
+
+// ---------------- login ----------------
+function showLogin(msg){
+  TOKEN = null; store('lc_token', null); $('hdr').style.display = 'none';
+  var em = load_('lc_email') || '';
+  $('main').innerHTML = '<div class="card login">' + langSel() + '<h3 style="font-size:18px">NI LC Voice Logger Monitoring System – Login</h3>' +
+    '<div class="help">Enter your registered email. A 6-digit code will be emailed to you. You stay logged in on this device for 15 days.</div>' +
+    (msg ? '<div class="err">' + esc(msg) + '</div>' : '') +
+    '<div id="lg1"><input id="lem" type="email" placeholder="name@example.com" value="' + esc(em) + '" autocomplete="email">' +
+    '<button class="b pri" id="lsend" onclick="sendCode()">Email me a code</button></div>' +
+    '<div id="lg2" style="display:none"><div class="help" id="lsent"></div><input id="lcode" inputmode="numeric" maxlength="6" placeholder="6-digit code" autocomplete="one-time-code">' +
+    '<button class="b pri" id="lver" onclick="verify()">Log in</button><div style="margin-top:8px;font-size:13px"><a class="lnk" onclick="$(\'lg2\').style.display=\'none\';$(\'lg1\').style.display=\'\'">Use another email / send again</a></div></div>' +
+    '<div class="err" id="lerr"></div></div>';
+  $('lem').onkeydown = function(e){ if (e.key === 'Enter') sendCode(); };
+}
+function sendCode(){
+  var em = $('lem').value.trim(); $('lerr').textContent = ''; $('lsend').disabled = true; $('lsend').textContent = 'Sending…';
+  apiNoToken('requestCode', em, navigator.userAgent).then(function(r){
+    store('lc_email', em); $('lg1').style.display = 'none'; $('lg2').style.display = '';
+    $('lsent').innerHTML = 'Code sent to <b>' + esc(em) + '</b>. It is valid for ' + r.minutes + ' minutes. Check the spam folder if it does not arrive.';
+    $('lcode').focus(); $('lcode').onkeydown = function(e){ if (e.key === 'Enter') verify(); };
+  }).catch(function(e){ $('lerr').textContent = e.message; }).then(function(){ var b = $('lsend'); if (b) { b.disabled = false; b.textContent = 'Email me a code'; } });
+}
+function verify(){
+  $('lerr').textContent = ''; $('lver').disabled = true;
+  apiNoToken('verifyCode', $('lem').value.trim(), $('lcode').value, navigator.userAgent).then(function(r){ TOKEN = r.token; store('lc_token', r.token); start(); })
+    .catch(function(e){ $('lerr').textContent = e.message; $('lver').disabled = false; });
+}
+function logout(){ api('logout', navigator.userAgent).then(function(){}); showLogin('You have logged out.'); }
+
+// ---------------- load ----------------
+function start(){
+  TOKEN = TOKEN || load_('lc_token');
+  if (!TOKEN) { showLogin(); return; }
+  $('main').innerHTML = '<div class="loading">Loading data&hellip;</div>';
+  reload();
+}
+function reload(keep){
+  return api('getDashboard').then(function(d){
+    D = d; $('hdr').style.display = ''; if (!$('lsh').firstChild) $('lsh').innerHTML = langSel();
+    $('t-ad').style.display = D.user.role === 'Admin' ? '' : 'none';
+    $('t-se').style.display = D.user.super ? '' : 'none';
+    if ((TAB === 'ad' && D.user.role !== 'Admin') || (TAB === 'se' && !D.user.super)) TAB = 'home';
+    $('who').innerHTML = esc(D.user.name) + ', ' + esc(D.user.designation) + ' &middot; ' + (D.user.super ? 'Super-admin' : esc(D.user.role)) + '<a onclick="logout()">Log out</a>';
+    $('sub').textContent = 'Data updated ' + (D.meta.last_run || '?');
+    D.fileMap = {}; D.files.forEach(function(f){ D.fileMap[f.file_id] = f; });
+    render();
+  }).catch(function(e){ $('main').innerHTML = '<div class="card empty">Could not load: ' + esc(e.message) + '</div>'; });
+}
+function tab(t){ TAB = t; render(); window.scrollTo(0, 0); }
+function render(){
+  if (!D) return;
+  ['home','rv','au','up','st','rp','ad','se'].forEach(function(x){ var b = $('t-' + x); if (b) b.className = x === TAB ? 'on' : ''; });
+  var au = D.files.filter(function(f){ return f.audio_flag === 'unclear' && !f.audio_decision; }).length;
+  $('n-au').textContent = au || ''; $('n-au').style.display = au ? '' : 'none';
+  ({home: renderHome, rv: renderReview, au: renderAudio, up: renderUp, st: renderSt, rp: renderReports, ad: renderAdmin, se: renderSettings})[TAB]();
+  setRvCount();
+}
+function isPending(e){ return e.status !== 'withdrawn' && (!e.decision || e.decision === 'listen') && (!e.auto_fix || e.sample_check === 'yes'); }
+function pendingItems(){ return D.exceptions.filter(isPending); }
+/** pending items matching the Review filters (station, dates, tool unsure) - drives the Review tab count */
+function pendingFiltered(){ return D.exceptions.filter(function(e){ return isPending(e) && (F.unsure || e.status !== 'needs_listening') && (!F.station || e.station === F.station) && (!F.from || e.date >= F.from) && (!F.to || e.date <= F.to); }); }
+function setRvCount(){ var p = pendingFiltered(), n = p.length, recs = {}; p.forEach(function(e){ recs[e.file_id] = 1; });
+  var nr = Object.keys(recs).length;   // the tab counts recordings waiting (decision 19-11-2026); items are shown in the line below the filters
+  $('n-rv').textContent = nr || ''; $('n-rv').style.display = nr ? '' : 'none'; $('n-rv').title = nr + ' recording(s) waiting for review (' + n + ' items) in the dates / station chosen on the Review tab';
+  var s = $('rvsum'); if (s) s.innerHTML = '<b>' + nr + '</b> recording(s) waiting (' + n + ' items) for ' + (F.from || F.to ? (F.from === F.to ? dmy(F.from) : (F.from ? dmy(F.from) : 'start') + ' to ' + (F.to ? dmy(F.to) : 'today')) : 'all dates') + (F.station ? ', ' + esc(F.station) : '') + '.'; }
+
+/** The scheduled check (07:05, 11:00, 14:00, 17:00, 19:05 IST) that should have run by now but did not, or null.
+ *  Overnight 19:05 -> 07:05 is a normal 12-hour gap, so no warning then. Times are worked in IST whatever the device clock zone. */
+/** The later of two "dd-mm-yyyy hh:mm" times (a skipped automatic check counts as a check). */
+function laterOf_(a, b){
+  var k = function(x){ var r = String(x || '').match(/(\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2})/); return r ? r[3] + r[2] + r[1] + r[4] + r[5] : ''; };
+  return k(b) > k(a) ? b : a;
+}
+function missedSlot_(lastRun){
+  var r = String(lastRun || '').match(/(\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2})/); if (!r) return null;
+  var IST = 330 * 60000, last = Date.UTC(+r[3], +r[2] - 1, +r[1], +r[4], +r[5]) - IST, now = Date.now();
+  var slots = [[7, 5], [11, 0], [14, 0], [17, 0], [19, 5]], d = new Date(now + IST), due = null;
+  for (var back = 0; back < 2 && !due; back++) for (var i = slots.length - 1; i >= 0; i--) {
+    var t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - back, slots[i][0], slots[i][1]) - IST;
+    if (t <= now - 45 * 60000) { due = {t: t, slot: ('0' + slots[i][0]).slice(-2) + ':' + ('0' + slots[i][1]).slice(-2)}; break; }
+  }
+  if (!due || last >= due.t - 20 * 60000) return null;
+  return {slot: due.slot, age: (now - last) / 3600000};
+}
+// ---------------- Home ----------------
+function storageNote(){   // admins: Drive space of the data account (filled by each check)
+  var m = D.meta || {}, pct = +m.drive_used_pct;
+  if (D.user.role !== 'Admin' || !pct) return '';
+  return '<div class="card"' + (pct >= 85 ? ' style="background:#fef2f2;border-color:#fca5a5"' : '') + '><b>Drive space:</b> ' + esc(m.drive_used_gb) + ' GB of ' + esc(m.drive_limit_gb) + ' GB used (' + pct + '%). ' +
+    'Audio copies of clean clips are removed automatically after 120 days; transcripts, decisions and audio of flagged clips are kept.' + (pct >= 85 ? ' <b>Space is running low: free some space in the data Google account.</b>' : '') + '</div>';
+}
+function renderHome(){
+  var ex = D.exceptions, pend = pendingItems().length, mon = isoToday().slice(0, 7);
+  var conf = ex.filter(function(e){ return e.decision === 'confirmed' && String(e.date).slice(0, 7) === mon; });
+  var au = D.files.filter(function(f){ return f.audio_flag === 'unclear' && !f.audio_decision; }).length;
+  var up = D.upload.filter(function(r){ return r['NOT uploaded'] !== 'awaited'; })[0];
+  var worst = {}; conf.forEach(function(e){ var k = e.station + ' · LC ' + e.lc; worst[k] = worst[k] || {}; worst[k][e.date] = 1; });
+  var wl = Object.keys(worst).map(function(k){ return [k, Object.keys(worst[k]).length, conf.filter(function(e){ return e.station + ' · LC ' + e.lc === k; }).length]; })
+    .sort(function(a, b){ return b[2] - a[2]; }).slice(0, 5);
+  var h = '<div class="stats"><div class="stat ' + (pend ? 'amber' : 'green') + '"><b>' + pend + '</b><span>items waiting for review</span></div>' +
+    '<div class="stat red"><b>' + conf.length + '</b><span>confirmed breaches this month</span></div>' +
+    '<div class="stat ' + (au ? 'amber' : '') + '"><b>' + au + '</b><span>clips to listen (empty / unclear)</span></div>' +
+    '<div class="stat ' + (up && +up['NOT uploaded'] ? 'red' : '') + '"><b>' + (up ? esc(up['NOT uploaded']) : '–') + '</b><span>gates NOT uploaded on ' + (up ? esc(up['Date']) : '–') + '</span></div></div>';
+  var m = D.meta || {}, wait = +m.clips_waiting || 0;
+  var miss = missedSlot_(laterOf_(m.last_run, m.last_check)), age = miss ? miss.age : 0;
+  if (miss) h = '<div class="card" style="background:#fffbeb;border-color:#fcd34d"><b style="color:var(--amber)">&#9888; The ' + miss.slot + ' automatic check did not run</b> <span class="state">(last run ' + esc(m.last_run) + ', ' + Math.round(age) + ' hours ago)</span><div class="help" style="margin:4px 0 0">Runs are due at 07:05, 11:00, 14:00, 17:00 and 19:05. If this stays, press "Fetch new clips" below or tell the administrator.</div></div>' + h;
+  if (m.ai_status === 'stt_credit') h = '<div class="card" style="background:#fef2f2;border-color:#fca5a5"><b style="color:var(--red)">&#9888; Clips are NOT being transcribed: speech-to-text credit (Sarvam) exhausted</b> (last tried ' + esc(m.ai_limit_at) + ')<div class="help" style="margin:4px 0 0">' + esc(m.ai_message) + (wait ? ' Clips waiting now: <b>' + wait + '</b>' + (m.clips_waiting_oldest ? ', the oldest from ' + esc(m.clips_waiting_oldest) : '') + '.' : '') + '</div></div>' + h;
+  else if (m.ai_status === 'limit') h = '<div class="card" style="background:#fef2f2;border-color:#fca5a5"><b style="color:var(--red)">&#9888; AI processing stopped: daily limit reached</b> (' + esc(m.ai_limit_at) + ')<div class="help" style="margin:4px 0 0">' + esc(m.ai_message) + (wait ? ' Clips still waiting now: <b>' + wait + '</b>.' : '') + '</div></div>' + h;
+  else h = '<div class="card" style="padding:8px 14px;background:' + (wait ? '#fffbeb;border-color:#fcd34d' : '#f0fdf4;border-color:#86efac') + '"><span style="font-size:13.5px">' +
+    (wait ? '&#9203; <b>' + wait + '</b> recent clip(s) not processed yet &ndash; they will be picked up by the next run.' : '&#10003; AI processing is up to date &ndash; every clip of today and yesterday has been processed.') +
+    ' <span class="state">Last run ' + esc(m.last_run || '?') + '.</span></span></div>' + h;
+  h += '<div class="grid2"><div class="card"><h3>Daily letter to Sr. DSTE/Co/HWH (Word)</h3><div class="help">Generate after the evening review. Dated today; covers the recording day you choose (normally yesterday, whose clips were due by ' +
+    esc(D.meta.cutoff_time || '07:00') + ' hrs today). Click "Fetch new clips" first if late uploads may have come in.</div>' +
+    '<div class="form"><label>Recordings of<input type="date" id="ldate" value="' + isoToday(-1) + '"></label><button class="b pri" id="lbtn" onclick="makeLetter()">Generate letter</button></div><div class="err" id="lerr2"></div>' +
+    (D.letters.length ? '<div class="help" style="margin-top:8px">Last letters: ' + D.letters.slice(0, 3).map(function(l){ return esc(dmy(l.recording_date)) + ' (issued ' + esc(l.generated_at) + ' by ' + esc(l.by_name) + ')'; }).join('; ') + '</div>' : '') + '</div>' +
+    '<div class="card"><h3>New clips</h3><div class="help">Checked automatically at about 07:05, 11:00, 14:00, 17:00 and 19:05 every day.</div><div id="rsc"></div></div></div>';
+  h += '<div class="grid2"><div class="card"><h3>Upload position &ndash; ' + (up ? esc(up['Date']) : '') + '</h3>' + (up ? '<table><tr><td>Active gates</td><td class="num">' + esc(up['Active gates']) + '</td></tr><tr><td>Uploaded on time</td><td class="num">' + esc(up['Uploaded on time']) +
+    '</td></tr><tr><td>Uploaded late</td><td class="num">' + esc(up['Uploaded late']) + '</td></tr><tr><td><b>NOT uploaded</b></td><td class="num bigred">' + esc(up['NOT uploaded']) + '</td></tr></table><div class="help" style="margin-top:6px"><b>Gates with NO clip uploaded:</b> ' + esc(up['Gates NOT uploaded']) + (up['Gates uploaded LATE (upload time)'] && up['Gates uploaded LATE (upload time)'] !== '-' ? '<br><b>Uploaded late (upload time):</b> ' + esc(up['Gates uploaded LATE (upload time)']) : '') + '</div>' : '<div class="help">No data yet.</div>') + '</div>' +
+    '<div class="card"><h3>Gates with most confirmed breaches this month</h3>' + (wl.length ? '<table><tr><th>Gate</th><th class="num">Breaches</th><th class="num">Days</th></tr>' + wl.map(function(w){ return '<tr><td>' + esc(w[0]) + '</td><td class="num">' + w[2] + '</td><td class="num">' + w[1] + '</td></tr>'; }).join('') + '</table>' : '<div class="help">None confirmed yet this month.</div>') + '</div></div>';
+  var um = (D.unmatched || []).filter(function(u){ return !D.assigned[u.drive_id]; });
+  if (um.length) h = '<div class="card" style="background:#eff6ff;border-color:#93c5fd"><b style="color:var(--blue)">&#128269; ' + um.length + ' uploaded file(s) need a manual check</b> &ndash; the date or the gate could not be read from the file name. ' +
+    '<button class="b sm" onclick="F.status=\'manual\';SEL=null;tab(\'rv\')">Check them now</button><div class="help" style="margin:4px 0 0">Give the date and gate on the Review page; the next check then processes them and the letter counts them.</div></div>' + h;
+  var act = D.activity.slice().sort(function(a, b){ return b.week - a.week; });
+  h += '<div class="card"><h3>Reviews done by officials</h3><div class="help">Items still waiting for review: <b>' + pend + '</b>. Counts below are decisions recorded (including audio decisions).</div><table><tr><th>Official</th><th class="num">Today</th><th class="num">Last 7 days</th></tr>' +
+    act.map(function(a){ return '<tr><td>' + esc(a.name) + ', ' + esc(a.designation) + '</td><td class="num">' + a.today + '</td><td class="num">' + a.week + '</td></tr>'; }).join('') + '</table></div>';
+  $('main').innerHTML = h + storageNote(); rescanBox();
+}
+function makeLetter(){
+  var d = $('ldate').value; $('lerr2').textContent = ''; $('lbtn').disabled = true; $('lbtn').textContent = 'Preparing…';
+  api('makeLetter', d).then(function(r){ download(r); toast('Letter downloaded and saved to Reports.'); reload(); })
+    .catch(function(e){ $('lerr2').textContent = e.message; }).then(function(){ var b = $('lbtn'); if (b) { b.disabled = false; b.textContent = 'Generate letter'; } });
+}
+var POLL = null, WAS_RUNNING = false;
+var MODE_TXT = {normal: 'Checking for new clips', reevaluate: 'Re-applying the rules', full: 'Re-listening to clips', coverage: 'Updating the upload position'};
+function rescanBox(){
+  var box = $('rsc'); if (!box) return;
+  if (!D.rescan) { box.innerHTML = '<div class="help">Not set up yet (GitHub key needed).</div>'; return; }
+  var adm = D.user.role === 'Admin';
+  box.innerHTML = '<div id="pbox" class="pbox"><div class="state">Checking status&hellip;</div></div>' +
+    '<div class="form" style="margin-top:10px"><button class="b pri" id="chkbtn" onclick="startRun(\'normal\')">&#128260; Check for new clips now</button></div>' +
+    '<div class="help" style="margin-top:4px">Use this if S&amp;T uploaded late and you don\'t want to wait for the next automatic check. It costs nothing unless there are new clips.</div>' +
+    (adm ? '<details class="adm"><summary>Admin tools</summary>' +
+      '<div class="form" style="margin-top:8px"><button class="b" onclick="startRun(\'reevaluate\')">Re-apply the rules (no AI cost)</button></div>' +
+      '<div class="help">Use after a rule change or a fix to station / gate names. Decisions already taken are kept.</div>' +
+      '<div class="form" style="margin-top:10px"><label>Recording date<input type="date" id="rlday" value="' + isoToday(-1) + '"></label><button class="b yes" onclick="startRun(\'full\')">Re-listen to this day\'s clips (uses AI credit)</button></div>' +
+      '<div class="help">Only for clips the tool got badly wrong. Decisions already taken are kept where the same item is found again.</div></details>' : '');
+  pollProgress();
+}
+function startRun(mode){
+  var go = function(dates){
+    $('pbox').innerHTML = '<div class="state">Starting&hellip;</div>';
+    api('rescan', mode, dates).then(function(){ WAS_RUNNING = true; setTimeout(pollProgress, 8000); })
+      .catch(function(e){ $('pbox').innerHTML = '<div class="err">' + esc(e.message) + '</div>'; });
+  };
+  if (mode === 'full') {
+    var iso = $('rlday').value; if (!iso) { toast('Choose the recording date.'); return; }
+    api('countClips', iso).then(function(n){
+      if (!n) { toast('No clips found for ' + dmy(iso) + '.'); return; }
+      if (confirm('This will re-listen to ' + n + ' clip(s) of ' + dmy(iso) + ' and use AI credit. Continue?')) go(dmy(iso));
+    });
+  } else if (mode === 'reevaluate') { if (confirm('Re-apply the current rules to all processed clips? No AI credit is used; decisions already taken are kept.')) go(''); }
+  else go('');
+}
+function pollProgress(){
+  clearTimeout(POLL);
+  api('getProgress').then(function(p){
+    var box = $('pbox'); if (!box) return;
+    var r = p.run || {}, g = p.progress || {}, run = !!r.running, btn = $('chkbtn');
+    if (btn) { btn.disabled = run; btn.title = run ? 'A check is already going on' : ''; }
+    if (run) {
+      var tot = +g.total || 0, done = Math.min(+g.done || 0, tot), pct = tot ? Math.round(100 * done / tot) : (g.step >= 3 ? 95 : 5);
+      var fresh = g.started && r.started && g.started.slice(0, 13) >= r.started.slice(0, 13);
+      box.innerHTML = '<div class="ptitle">&#9203; ' + esc(MODE_TXT[p.mode] || 'Running') + ' &mdash; started ' + esc(r.started.slice(11)) + (p.by ? ' by ' + esc(p.by) : '') + '</div>' +
+        '<div class="bar"><div style="width:' + (fresh ? pct : 3) + '%"></div></div>' +
+        (fresh ? '<div class="state">' + (tot ? '<b>' + done + ' of ' + tot + '</b> ' + (p.mode === 'reevaluate' ? 'recordings' : 'clips') + ' done' : '') +
+          (g.current ? ' &middot; now: <i>' + esc(String(g.current).slice(0, 60)) + '</i>' : '') + '<br>Step ' + esc(g.step || 1) + ' of 3: ' + esc(g.stage || '') + '</div>'
+          : '<div class="state">Getting ready (setting up the computer, about 1 minute)&hellip;</div>') +
+        (p.can_stop ? '<div style="margin-top:6px"><button class="b yes" onclick="stopRun()">&#9632; Stop</button> <span class="state">Clips already finished are kept; the rest wait for the next run.</span></div>' : '');
+      WAS_RUNNING = true; POLL = setTimeout(pollProgress, 15000);
+    } else {
+      var msg = r.conclusion === 'cancelled' ? '&#9632; Last check was <b>stopped</b> (started ' + esc(r.started) + '). Finished clips are kept; the rest will be done by the next run.' :
+        g.state === 'stopped_limit' && g.ai_status === 'stt_credit' ? '<span style="color:var(--red)">&#9888; Last check (' + esc(g.finished || '') + ') could not transcribe any clip: speech-to-text credit exhausted. ' + esc(g.processed || 0) + ' clip(s) done.</span>' :
+        g.state === 'stopped_limit' ? '&#9888; Last check stopped at the daily AI limit (' + esc(g.finished || '') + '): ' + esc(g.processed || 0) + ' clips done. ' + esc(g.message || '') :
+        g.state === 'finished' && +g.failed && !+g.processed && g.mode !== 'reevaluate' ? '<span style="color:var(--amber)">&#9888; Last check finished ' + esc(g.finished || '') + ' but processed <b>no</b> clip; ' + esc(g.failed) + ' clip(s) failed and will be retried.</span>' :
+        g.state === 'finished' ? '&#10003; Last check finished ' + esc(g.finished || '') + ': <b>' + esc(g.processed || 0) + '</b> ' + (g.mode === 'reevaluate' ? 'recordings re-checked' : 'clip(s) processed, <b>' + esc(g.new_items || 0) + '</b> new item(s) to review') + '.' :
+        r.conclusion && r.conclusion !== 'success' ? '&#9888; Last check ended with a problem (' + esc(r.conclusion) + ', started ' + esc(r.started) + '). It will be retried at the next automatic check.' :
+        'Last check: ' + esc(r.text || '');
+      box.innerHTML = '<div class="state" style="font-size:13.5px">' + msg + '</div>';
+      if (WAS_RUNNING) { WAS_RUNNING = false; toast('Check finished – reloading data.'); reload(); }
+    }
+  }).catch(function(){ POLL = setTimeout(pollProgress, 30000); });
+}
+function stopRun(){
+  if (!confirm('Stop the running check? Clips already finished are kept; the rest wait for the next run.')) return;
+  api('stopRun').then(function(){ toast('Stopping…'); setTimeout(pollProgress, 8000); }).catch(function(e){ toast(e.message); });
+}
+
+// ---------------- Review: one entry per recording, calls inside ----------------
+var SELC = null, RECCACHE = {}, CALLNO = 1;
+function recList(){
+  var g = {}, order = [];
+  D.exceptions.forEach(function(e){
+    if (e.status === 'needs_listening' && !F.unsure) return;
+    var r = g[e.file_id]; if (!r) { r = g[e.file_id] = {fid: e.file_id, items: [], head: e}; order.push(e.file_id); } r.items.push(e);
+  });
+  return order.map(function(k){ return g[k]; }).filter(function(c){
+    var h = c.head;
+    if (F.station && h.station !== F.station) return false;
+    if (F.from && h.date < F.from) return false;
+    if (F.to && h.date > F.to) return false;
+    var it = c.items;
+    if (F.status === 'pending') return it.some(isPending);
+    if (F.status === 'confirmed') return it.some(function(e){ return e.decision === 'confirmed'; });
+    if (F.status === 'rejected') return it.some(function(e){ return e.decision === 'rejected'; });
+    if (F.status === 'auto') return it.some(function(e){ return e.auto_fix && !e.decision; });
+    if (F.status === 'withdrawn') return it.some(function(e){ return e.status === 'withdrawn'; });
+    return true;
+  }).sort(function(a, b){
+    var pa = a.items.some(isPending) ? 0 : 1, pb = b.items.some(isPending) ? 0 : 1;
+    return pa - pb || (b.head.date > a.head.date ? 1 : b.head.date < a.head.date ? -1 : (a.head.station + a.head.recording > b.head.station + b.head.recording ? 1 : -1));
+  });
+}
+/** every call in a recording (including calls with no gap), in time order, with its flagged items */
+function recCalls(fid){
+  var by = {};
+  D.calls.filter(function(c){ return c.file_id === fid; }).forEach(function(c){ by[c.call_id] = {cid: c.call_id, start: c.start, end: c.end, type: c.type, train: c.train, verdict: c.verdict, items: []}; });
+  D.exceptions.forEach(function(e){
+    if (e.file_id !== fid || (e.status === 'needs_listening' && !F.unsure)) return;
+    var c = by[e.call_id] = by[e.call_id] || {cid: e.call_id, start: e.call_start, end: e.call_end, type: '', train: e.train, items: []};
+    c.items.push(e);
+  });
+  return Object.keys(by).map(function(k){ return by[k]; }).sort(function(a, b){ return secs(a.start) - secs(b.start); });
+}
+function recLc(h){ var f = D.fileMap[h.file_id] || {}; return f.gates || h.lc || '?'; }
+function renderReview(){
+  if (F.status === 'manual') return renderManual();
+  var list = recList();
+  if (SEL && !list.some(function(c){ return c.fid === SEL; }) && !D.exceptions.some(function(e){ return e.file_id === SEL; })) SEL = null;
+  var stations = {}; D.exceptions.forEach(function(e){ stations[e.station] = 1; });
+  var so = function(v, t){ return '<option value="' + v + '" ' + (F.status === v ? 'selected' : '') + '>' + t + '</option>'; };
+  var h = '<div class="rv' + (SEL && window.innerWidth <= 900 ? ' showdet' : '') + '" id="rv"><div><div class="card filtersbox" style="padding:10px"><div class="filters">' +
+    '<label>Show<select onchange="F.status=this.value;SEL=null;render()">' + so('pending', 'Waiting for review') + so('confirmed', 'Confirmed') + so('rejected', 'Not a breach') +
+    so('auto', 'Auto-cleared (learned)') + so('withdrawn', 'Withdrawn by recheck') + so('all', 'All') + so('manual', 'Needs manual check (' + (D.unmatched || []).length + ')') + '</select></label>' +
+    '<label>Station<select onchange="F.station=this.value;SEL=null;render()"><option value="">All</option>' + Object.keys(stations).sort().map(function(s){ return '<option ' + (s === F.station ? 'selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select></label>' +
+    '<label>From<input type="date" value="' + F.from + '" onchange="F.from=this.value;render()"></label><label>To<input type="date" value="' + F.to + '" onchange="F.to=this.value;render()"></label>' +
+    '<label style="flex-direction:row;align-items:center;gap:4px"><input type="checkbox" ' + (F.unsure ? 'checked' : '') + ' onchange="F.unsure=this.checked;render()"> tool unsure</label>' +
+    '<button class="b" id="pdfbtn" onclick="exportPdf()" title="PDF of the calls matching these filters">Export PDF</button></div>' +
+    '<div class="help" id="rvsum" style="margin:6px 0 0;color:#111"></div><div id="corrbox"></div><div class="help" style="margin:4px 0 0">One entry per recording. Showing recordings from ' + esc(dmy(D.review_from)) + ' onwards.</div></div>' +
+    '<div class="list" id="list">' + (list.length ? list.map(liHtml).join('') : '<div class="empty">Nothing to show for this selection.</div>') + '</div></div>' +
+    '<div class="det card" id="det">' + (SEL ? '' : '<div class="empty">Select a recording on the left.</div>') + '</div></div>';
+  $('main').innerHTML = h; drawCorrBox();
+  if (!SEL && list.length && window.innerWidth > 900) SEL = list[0].fid;
+  if (SEL) showRec(SEL);
+}
+function liHtml(c){
+  var e = c.head, p = c.items.filter(isPending).length, conf = c.items.filter(function(x){ return x.decision === 'confirmed'; }).length;
+  var f = D.fileMap[e.file_id] || {}, n = recCalls(e.file_id).length, done = !p;
+  var b = p ? '<span class="badge bd-amber">' + p + ' to review</span>' : conf ? '<span class="badge bd-red">' + conf + ' confirmed</span>' : '<span class="badge bd-green">cleared</span>';
+  if (f.audio_flag === 'unclear') b += '<span class="badge bd-grey">audio unclear</span>';
+  if (c.items.some(function(x){ return x.sample_check === 'yes' && !x.decision; })) b += '<span class="badge bd-blue">spot-check</span>';
+  return '<div class="li' + (c.fid === SEL ? ' on' : '') + (done ? ' done' : '') + '" data-fid="' + esc(c.fid) + '" onclick="pick(\'' + q(c.fid) + '\')"><div class="t">' + esc(dmy(e.date)) + ' · ' + esc(e.station || '?') + ' · LC ' + esc(recLc(e)) +
+    '</div><div class="s">' + n + ' call' + (n === 1 ? '' : 's') + ' · ' + esc(String(e.recording).slice(0, 38)) + ' ' + b + '</div></div>';
+}
+function pick(fid, cid){
+  SEL = fid; SELC = cid || null; OPEN_REJECT = null;
+  document.querySelectorAll('.li').forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-fid') === fid); });
+  if (window.innerWidth <= 900) $('rv').classList.add('showdet');
+  showRec(fid); if (window.innerWidth <= 900) window.scrollTo(0, 0);
+}
+function backToList(){ $('rv').classList.remove('showdet'); SEL = null; render(); }
+function held(fid, cid){ return D.corr_pending && D.corr_pending[fid + '|' + cid]; }
+function callOpen(c){ return c.items.some(function(x){ return x.status !== 'withdrawn' && !x.decision && !(x.auto_fix && x.sample_check !== 'yes'); }); }
+
+function showRec(fid){
+  var calls = recCalls(fid); if (!calls.length) return;
+  if (!SELC || !calls.some(function(c){ return c.cid === SELC; })) { var o = calls.filter(callOpen)[0] || calls.filter(function(c){ return c.items.length; })[0] || calls[0]; SELC = o.cid; }
+  var e = (D.exceptions.filter(function(x){ return x.file_id === fid; })[0]) || {}, f = D.fileMap[fid] || {};
+  var h = '<a class="lnk back" onclick="backToList()">&larr; Back to list</a><h2>' + esc(dmy(e.date)) + ' · ' + esc(e.station || '?') + ' · LC ' + esc(recLc(e)) + '</h2>' +
+    '<div class="m"><i>' + esc(e.recording) + '</i> · ' + calls.length + ' call' + (calls.length === 1 ? '' : 's') + (f.duration_s ? ' · ' + Math.floor(f.duration_s / 60) + ':' + ('0' + Math.round(f.duration_s % 60)).slice(-2) + ' long' : '') +
+    (f.audio_flag === 'unclear' ? ' · <span class="badge bd-grey">tool found the audio unclear' + (f.audio_decision ? ' – ' + esc(ADEC[f.audio_decision] || f.audio_decision) : '') + '</span>' : '') + '</div>' +
+    '<div class="state" style="margin:2px 0 6px"><a class="lnk" onclick="toggleAssign(\'' + q(f.drive_id || '') + '\',\'' + q(fid) + '\',\'' + q(e.date || '') + '\',\'' + q(e.station || '') + '\')">Gate or date wrong / missing? Give the correct one</a>' +
+    (D.assigned[f.drive_id] ? ' · <span class="badge bd-blue">&#9998; gate/date given by ' + esc(D.assigned[f.drive_id].by) + ' – applied at the next check</span>' : '') + '</div><div id="asg"></div>' +
+    '<div class="player"><button class="b" onclick="playCall()">&#9654; Play this call</button><audio id="aud" controls preload="none"></audio></div>' +
+    '<div class="strip" id="strip"></div>' +
+    '<details class="pattern" id="pattern" open><summary>Pattern across all ' + calls.length + ' calls &ndash; for information only; decisions are taken call by call below</summary><div id="patbox" class="state">Loading&hellip;</div></details>' +
+    '<div id="callpanel"></div>' +
+    '<div class="lockhelp">&#128274; <b>Locked</b> means a decision has been taken on that item; the stamp shows the decision, the reason, who took it and when. ' +
+    'It cannot be silently changed. If you disagree, click the other button: you will be asked for a written reason (an <b>override</b>). ' +
+    'Both decisions are kept &ndash; see <i>history</i> under the item. "Later" does not lock.</div>' +
+    '<div class="navrow"><button class="b" onclick="go(-1)">&larr; Previous</button>' +
+    '<span class="keys">Keys: C confirm · N not a breach · L later · Space play · J next · K previous</span>' +
+    '<button class="b pri" id="nextbtn" onclick="go(1)">Next &rarr;</button></div><div class="state" id="nexthint"></div>';
+  $('det').innerHTML = h; drawStrip(); drawCallPanel();
+  var rc = RECCACHE[fid];
+  if (rc) drawPattern(rc); else api('getRecording', fid).then(function(r){ RECCACHE[fid] = r; if (SEL === fid) { drawPattern(r); drawCallPanel(); } });
+}
+function drawStrip(){
+  var calls = recCalls(SEL), TY = {advice: 'Advice', closure: 'Closure', opening: 'Opening', other: 'Other'};
+  $('strip').innerHTML = calls.map(function(c, i){
+    var p = c.items.filter(isPending).length, conf = c.items.some(function(x){ return x.decision === 'confirmed'; });
+    var st = p ? 'pend' : conf ? 'conf' : c.items.length ? 'done' : 'ok';
+    var lab = held(SEL, c.cid) ? '&#9998; correction waiting' : p ? p + ' to review' : conf ? 'confirmed' : c.items.length ? 'decided' : 'no gap';
+    return '<button class="cs ' + st + (c.cid === SELC ? ' on' : '') + '" onclick="selCall(\'' + q(c.cid) + '\')"><b>Call ' + (i + 1) + '</b> ' + esc(c.start) + '<br>' + esc(TY[c.type] || c.type || '') + (c.train ? ' · ' + esc(c.train) : '') + '<br><span>' + lab + '</span></button>';
+  }).join('');
+}
+function drawPattern(r){
+  var groups = {advice: {}, closure: {}, opening: {}, other: {}}, n = {advice: 0, closure: 0, opening: 0, other: 0}, idx = {};
+  recCalls(SEL).forEach(function(c, i){ idx[c.cid] = i + 1; });
+  (r.calls || []).forEach(function(c){
+    var ck = c.checklist, typ = ck && ck.sop === 3 && groups[c.type] ? c.type : (ck && ck.first === 'GM' ? 'closure' : 'advice'); if (!ck || !ck.rows) return; n[typ]++;
+    ck.rows.forEach(function(x){
+      var g = groups[typ][x[0]] = groups[typ][x[0]] || {a: [], b: [], an: 0, bn: 0};
+      if (x[1] !== null && x[1] !== undefined) { g.an++; if (!x[1]) g.a.push(idx[c.call_id] || c.call_id); }
+      if (x[3] !== null && x[3] !== undefined) { g.bn++; if (!x[3]) g.b.push(idx[c.call_id] || c.call_id); }
+    });
+  });
+  var cell = function(miss, tot, nc){ if (!tot) return '<span class="state">–</span>'; var cls = !miss.length ? 'ok' : (miss.length === tot && !nc) ? 'bad' : 'part';
+    return '<span class="' + cls + '">' + (miss.length ? 'missed in ' + miss.length + ' of ' + tot : 'all ' + tot + ' OK') + '</span>' + (miss.length && miss.length < tot ? ' <span class="state">(call ' + miss.join(', ') + ')</span>' : ''); };
+  var h = '';
+  [['advice', 'Advice calls (SM tells the gate to close)', 'Station Master', 'Gateman repeating'], ['closure', 'Closure calls (gateman reports gate closed)', 'Gateman', 'SM acknowledging'],
+   ['opening', 'Gate opening calls', 'Gateman / SM', 'Other side'], ['other', 'Other calls', 'Both', 'Other side']].forEach(function(t){
+    var g = groups[t[0]], ks = Object.keys(g); if (!ks.length) return;
+    h += '<div class="pt"><b>' + t[1] + ': ' + n[t[0]] + '</b><table class="ck"><tr><th>SOP item</th><th>' + t[2] + '</th><th>' + t[3] + '</th></tr>' +
+      ks.map(function(k){ var nc = /not counted|noted/.test(k); return '<tr><td>' + esc(k) + '</td><td>' + cell(g[k].a, g[k].an, nc) + '</td><td>' + cell(g[k].b, g[k].bn, nc) + '</td></tr>'; }).join('') + '</table></div>';
+  });
+  $('patbox').className = ''; $('patbox').innerHTML = h || '<span class="state">No SOP checklist for these calls.</span>';
+}
+function selCall(cid){ SELC = cid; OPEN_REJECT = null; drawStrip(); drawCallPanel(); playCall(); }
+function drawCallPanel(){
+  var c = curCall(), calls = recCalls(SEL), i = calls.map(function(x){ return x.cid; }).indexOf(SELC), cc = calls[i]; if (!cc) return;
+  var TY = {advice: 'Advice (SM asks gateman to close gate)', closure: 'Closure (gateman reports gate closed)', opening: 'Opening', other: 'Other'};
+  var nI = c ? c.items.length : 0;
+  var h = '<div class="callhead"><h3 class="ch"><span>Decisions for Call ' + (i + 1) + ' of ' + calls.length + '</span> (' + esc(cc.start) + '–' + esc(cc.end) + ', <span>' + esc(TY[cc.type] || (c && c.head.call_type) || '') + '</span>, <span>train</span> <span>' + esc(cc.train || 'not heard') + '</span>): <span>' + nI + ' item' + (nI === 1 ? '' : 's') + '</span></h3>';
+  CALLNO = i + 1;
+  var rc = RECCACHE[SEL], cd = rc ? (rc.calls || []).filter(function(x){ return x.call_id === SELC; })[0] : null;
+  h += '<div id="ckbox">' + (cd ? ckHtml(cd) : '<div class="state">Loading what was said&hellip;</div>') + '</div>';
+  var hd = held(SEL, SELC);
+  if (hd) h += '<div class="fixnote">&#9998; This call was corrected by ' + esc(hd) + '. Its items are on hold until the re-check, so no decision is taken on the old result. ' + corrLine() + '</div>';
+  if (c) { var ci = c.items[CUR]; if (!ci || ci.status === 'withdrawn' || ci.decision || (ci.auto_fix && ci.sample_check !== 'yes')) CUR = firstOpen(c); h += '<div id="items"' + (hd ? ' class="held"' : '') + '>' + itemsHtml(c) + '</div>'; }
+  else h += '<div class="item ok" style="border-color:#86efac">No SOP gap found in this call.</div><div id="items"></div>';
+  $('callpanel').innerHTML = h + '</div>'; updateNext();
+}
+function ckHtml(r){
+  var c = r.checklist, h = '';
+  if (c && c.rows && c.rows.length) {
+    var a = c.first === 'SM' ? 'Station Master said' : 'Gateman said', b = c.sop >= 2 ? 'Other side' : (c.first === 'SM' ? 'Gateman repeated' : 'SM acknowledged');
+    var cell = function(ok, t, nc){ return ok === null || ok === undefined ? esc(t || '') : ok ? '<span class="ok">&#10003; ' + esc(t || '') + '</span>' : '<span class="' + (nc ? 'part' : 'bad') + '">&#10007; ' + esc(t || 'missing') + '</span>'; };
+    h += '<table class="ck"><tr><th>SOP item</th><th>' + a + '</th><th>' + b + '</th></tr>' + c.rows.map(function(x){ var nc = /not counted|noted/.test(x[0]); return '<tr><td>' + esc(x[0]) + '</td><td>' + cell(x[1], x[2], nc) + '</td><td>' + cell(x[3], x[4], nc) + '</td></tr>'; }).join('') + '</table>';
+  }
+  var TYO = {advice: 'Advice (SM asks gate to close)', closure: 'Closure (gate reports closed)', opening: 'Opening', other: 'Other'};
+  h += '<div class="fixbar"><b>Transcript wrong?</b> <button class="b sm" onclick="fixCall(\'swap\')" title="Every SM line becomes Gateman and every Gateman line becomes SM">&#8644; Swap SM / Gateman for this whole call</button>' +
+    '<label>Call type <select onchange="fixCall(\'type\', null, null, this.value)">' + Object.keys(TYO).map(function(k){ return '<option value="' + k + '"' + (r.type === k ? ' selected' : '') + '>' + TYO[k] + '</option>'; }).join('') + '</select></label>' +
+    '<label>Train <select onchange="fixCall(\'train_kind\', null, null, this.value)"><option value="">as heard</option><option value="scheduled">Scheduled</option><option value="goods">Goods / non-scheduled</option></select></label>' +
+    (r.corrected_by ? '<span class="state">&#9998; corrected by ' + esc(r.corrected_by) + (r.type_ai ? ' (tool said: ' + esc(TYO[r.type_ai] || r.type_ai) + ')' : '') + '</span>' : '') +
+    '<div class="help" style="margin:2px 0 0">To fix one line, change its speaker in the transcript below. Each fix is saved with your name at once; all waiting fixes are then re-checked together in one run (no AI cost).</div></div>';
+  h += '<div class="tr">' + (r.utterances || []).map(function(u, i){
+    var sel = '<select class="spsel" onclick="event.stopPropagation()" onchange="fixCall(\'speaker\', ' + i + ', \'' + esc(u.t) + '\', this.value)" title="Who said this line?">' +
+      '<option value="SM"' + (u.speaker === 'SM' ? ' selected' : '') + '>SM</option><option value="GM"' + (u.speaker === 'GM' ? ' selected' : '') + '>Gateman</option>' + (u.speaker !== 'SM' && u.speaker !== 'GM' ? '<option selected>?</option>' : '') + '</select>';
+    return '<div onclick="playAt(' + secs(u.t) + ',1)"><span class="ts">&#9654; ' + esc(u.t) + '</span>' + sel + ' <span class="utt">' + esc(u.text) + '</span>' +
+      (u.ai ? ' <span class="badge bd-blue" title="Corrected by a reviewer">&#9998; tool said ' + (u.ai === 'GM' ? 'Gateman' : esc(u.ai)) + '</span>' : '') + (u.en ? '<span class="en">' + esc(u.en) + '</span>' : '') + '</div>';
+  }).join('') + '</div>';
+  return h;
+}
+var FIXWATCH = null;
+function fixCall(kind, idx, t, value){
+  var fid = SEL, cid = SELC, rc = RECCACHE[fid], cd = rc ? (rc.calls || []).filter(function(x){ return x.call_id === cid; })[0] : null;
+  api('correctCall', fid, cid, kind, idx === null || idx === undefined ? '' : idx, t || '', value || '').then(function(res){
+    if (res.unchanged) return;
+    if (cd) {   // show the correction at once; items follow after the re-check
+      if (kind === 'swap') cd.utterances.forEach(function(u){ var s = {SM: 'GM', GM: 'SM'}[u.speaker]; if (s) { u.ai = u.ai || u.speaker; u.speaker = s; if (u.ai === s) delete u.ai; } });
+      if (kind === 'speaker') { var u = cd.utterances[idx]; u.ai = u.ai || u.speaker; u.speaker = value; if (u.ai === value) delete u.ai; }
+      if (kind === 'type') { cd.type_ai = cd.type_ai || cd.type; cd.type = value; }
+      cd.corrected_by = D.user.name; if ($('ckbox')) $('ckbox').innerHTML = ckHtml(cd);
+    }
+    D.corr = res.waiting; D.corr_pending = D.corr_pending || {}; D.corr_pending[fid + '|' + cid] = D.user.name;
+    drawStrip(); drawCallPanel(); drawCorrBox();
+  }).catch(function(e){ toast(e.message); if (cd && $('ckbox')) $('ckbox').innerHTML = ckHtml(cd); });
+}
+function corrLine(){
+  return D.corr ? '<b>' + D.corr + '</b> correction(s) waiting. They are applied together: automatically after ' + 20 + ' minutes with no review activity, or with the next scheduled check. ' +
+    '<button class="b sm pri" onclick="applyCorr()">Apply corrections &amp; re-check now</button>' : 'The re-check has been started; items update when it finishes.';
+}
+function drawCorrBox(){ var b = $('corrbox'); if (b) b.innerHTML = D.corr ? '<div class="fixnote" style="margin-top:8px">&#9998; ' + corrLine() + '</div>' : ''; }
+function applyCorr(){
+  api('applyCorrections').then(function(r){
+    if (r.nothing) { toast('No corrections waiting.'); return; }
+    D.corr = 0; drawCorrBox(); if (SEL) drawCallPanel();
+    toast('Re-check started for ' + r.files + ' recording(s) – about 2 minutes.');
+    clearTimeout(FIXWATCH); FIXWATCH = setTimeout(function(){ watchFix(SEL, 0); }, 20000);
+  }).catch(function(e){ toast(e.message); });
+}
+function showFixNote(html){ var n = $('fixnote'); if (!n) { n = document.createElement('div'); n.id = 'fixnote'; n.className = 'fixnote'; var cp = $('callpanel'); if (cp) cp.parentNode.insertBefore(n, cp); } n.innerHTML = html; }
+function watchFix(fid, k){
+  api('getProgress').then(function(p){
+    if (p.run && p.run.running && k < 60) { FIXWATCH = setTimeout(function(){ watchFix(fid, k + 1); }, 15000); return; }
+    RECCACHE = {}; toast('Re-check finished – items updated with the corrections.'); reload();
+  }).catch(function(){ FIXWATCH = setTimeout(function(){ watchFix(fid, k + 1); }, 30000); });
+}
+function itemsHtml(c){
+  return c.items.map(function(x, i){
+    var cls = (x.decision || '') + (x.auto_fix && !x.decision && x.sample_check !== 'yes' ? ' auto' : '') + (x.status === 'withdrawn' ? ' withdrawn' : '') + (i === CUR ? ' cur' : '');
+    var k = q(x.key), sel = function(d){ return x.decision === d ? ' sel' : ''; };
+    var tag = x.status === 'withdrawn' ? '<span class="badge bd-grey">withdrawn by recheck ' + esc(x.withdrawn_at) + '</span> ' :
+      x.status === 'needs_listening' ? '<span class="badge bd-amber">tool unsure – please listen</span> ' :
+      x.sample_check === 'yes' && !x.decision ? '<span class="badge bd-blue">spot-check of learned fix #' + esc(x.auto_fix) + '</span> ' :
+      x.auto_fix && !x.decision ? '<span class="badge bd-grey">auto-cleared (learned fix #' + esc(x.auto_fix) + ')</span> ' : '';
+    var h = '<div class="item ' + cls + '" id="it-' + i + '" onclick="CUR=' + i + '"><div class="itemcall">Call ' + CALLNO + ' &middot; item ' + (i + 1) + ' of ' + c.items.length + '</div><div class="what">' + tag + esc(x.rule_title) + '</div><div class="why">' + esc(x.detail) + '</div><div class="sop">SOP: ' + esc(x.sop) + '</div>';
+    if (x.status !== 'withdrawn') {
+      h += '<div class="acts"><button class="b lis" onclick="playAt(' + secs(x.flag_time) + ',1)">&#9654; ' + esc(x.flag_time) + '</button>' +
+        '<button class="b yes' + sel('confirmed') + '" onclick="dec(\'' + k + '\',\'confirmed\')">Confirm breach</button>' +
+        '<button class="b no' + sel('rejected') + '" onclick="openReject(\'' + k + '\')">Not a breach&hellip;</button>' +
+        '<button class="b lis' + sel('listen') + '" onclick="dec(\'' + k + '\',\'listen\')">Later</button></div>';
+      if (OPEN_REJECT === x.key) h += rejectBox(x);
+    }
+    h += '<div class="state" id="st-' + i + '">' + stateText(x) + ' <a class="lnk" onclick="hist(\'' + k + '\')">history</a></div>' +
+      (x.override_reason ? '<div class="ovr">Overridden (' + esc(x.override_count) + 'x). Last reason: ' + esc(x.override_reason) + '</div>' : '') + '</div>';
+    return h;
+  }).join('');
+}
+function rejectBox(x){
+  return '<div class="reasons" id="rs">' + D.reasons.map(function(r){ return '<button class="' + (x.reason_cat === r ? 'sel' : '') + '" data-r="' + esc(r) + '" onclick="pickReason(this)">' + esc(r) + '</button>'; }).join('') + '</div>' +
+    '<div class="acts"><input id="rnote" style="flex:1;min-width:160px" placeholder="Note (needed for Other)" value="' + esc(x.review_note) + '">' +
+    '<button class="b no sel" onclick="saveReject(\'' + q(x.key) + '\')">Save: not a breach</button><button class="b" onclick="OPEN_REJECT=null;redrawItems()">Cancel</button></div><div class="err" id="rerr"></div>';
+}
+function pickReason(b){ document.querySelectorAll('#rs button').forEach(function(x){ x.classList.remove('sel'); }); b.classList.add('sel'); }
+function openReject(key){ OPEN_REJECT = key; redrawItems(); var n = $('rnote'); if (n) n.scrollIntoView({block: 'nearest'}); }
+function saveReject(key){
+  var s = document.querySelector('#rs button.sel'); if (!s) { $('rerr').textContent = 'Choose why it is not a breach.'; return; }
+  var note = $('rnote').value.trim(); if (s.getAttribute('data-r') === 'Other' && note.length < 3) { $('rerr').textContent = 'For "Other", write the reason in the note.'; return; }
+  dec(key, 'rejected', note, s.getAttribute('data-r'));
+}
+function stateText(x){
+  if (!x.decision) return x.auto_fix && x.sample_check !== 'yes' ? 'not reviewed (auto-cleared)' : 'not reviewed yet';
+  return (FINAL[x.decision] ? '<span title="Locked: changing it needs a written reason (override); both decisions stay in the history">&#128274; Locked &middot; </span>' : '') + esc(DEC[x.decision] || x.decision) + (x.reason_cat ? ' – ' + esc(x.reason_cat) : '') + (x.review_note ? ' (' + esc(x.review_note) + ')' : '') +
+    ' &middot; ' + esc(x.reviewer) + (x.reviewer_designation ? ', ' + esc(x.reviewer_designation) : '') + ' &middot; ' + esc(x.reviewed_at);
+}
+function curCall(){   // the selected call's flagged items (null when the call had no gap)
+  if (!SEL || !SELC) return null; var it = D.exceptions.filter(function(e){ return e.file_id === SEL && e.call_id === SELC && (F.unsure || e.status !== 'needs_listening'); });
+  return it.length ? {k: SEL + '|' + SELC, items: it, head: it[0]} : null;
+}
+function firstOpen(c){ var i = c.items.map(function(x){ return x.status !== 'withdrawn' && !x.decision && !(x.auto_fix && x.sample_check !== 'yes'); }).indexOf(true); return i < 0 ? 0 : i; }
+function redrawItems(){ var c = curCall(); if (!c) return; $('items').innerHTML = itemsHtml(c); updateNext(); }
+function updateNext(){
+  var c = curCall(), left = c && !held(SEL, SELC) ? c.items.filter(function(x){ return x.status !== 'withdrawn' && !x.decision && !(x.auto_fix && x.sample_check !== 'yes'); }).length : 0;
+  var n = $('nextbtn'), hint = $('nexthint'); if (!n) return;
+  if (left) { n.disabled = true; n.innerHTML = 'Next &rarr;'; hint.textContent = left + ' item(s) of Call ' + CALLNO + ' still need a decision before moving on.'; return; }
+  var calls = recCalls(SEL), i = calls.map(function(x){ return x.cid; }).indexOf(SELC);
+  var nextCall = calls.slice(i + 1).filter(callOpen)[0];
+  n.disabled = false; n.innerHTML = nextCall ? 'Next: Call ' + (calls.indexOf(nextCall) + 1) + ' &rarr;' : 'Next recording &rarr;'; hint.textContent = '';
+}
+function go(d){
+  var calls = recCalls(SEL), i = calls.map(function(x){ return x.cid; }).indexOf(SELC);
+  if (d > 0) {
+    var nc = calls.slice(i + 1).filter(callOpen)[0]; if (nc) { selCall(nc.cid); return; }
+    var list = recList(), r = list.map(function(x){ return x.fid; }).indexOf(SEL);
+    var nr = list.slice(r + 1).filter(function(x){ return x.items.some(isPending); })[0] || list.filter(function(x){ return x.fid !== SEL && x.items.some(isPending); })[0];
+    if (nr) pick(nr.fid); else toast('No more recordings waiting for review.');
+  } else {
+    if (i > 0) { selCall(calls[i - 1].cid); return; }
+    var l2 = recList(), r2 = l2.map(function(x){ return x.fid; }).indexOf(SEL); if (r2 > 0) pick(l2[r2 - 1].fid);
+  }
+}
+
+function dec(key, d, note, reasonCat){
+  var x = D.exceptions.filter(function(e){ return e.key === key; })[0]; if (!x) return;
+  if (d === x.decision && (reasonCat || '') === (x.reason_cat || '')) return;
+  if (FINAL[x.decision]) { overrideForm(key, d, x, note, reasonCat); return; }
+  send(key, d, note || '', '', reasonCat);
+}
+function overrideForm(key, d, x, note, reasonCat){
+  var m = document.createElement('div'); m.className = 'modal'; m.id = 'omodal';
+  m.innerHTML = '<div class="box"><h2>Override a locked decision</h2><div style="font-size:14px">This item was marked <b>' + esc(DEC[x.decision]) + '</b> by ' + esc(x.reviewer) + ', ' +
+    esc(x.reviewer_designation) + ' on ' + esc(x.reviewed_at) + '.<br>You are changing it to <b>' + esc(DEC[d]) + (reasonCat ? ' – ' + esc(reasonCat) : '') + '</b>. The original decision stays in the history.</div>' +
+    '<label>Reason for override (compulsory)<textarea id="oreason" rows="3" placeholder="e.g. Listened again at 00:42 - gateman did repeat the PN 27"></textarea></label>' +
+    '<div class="err" id="oerr"></div><div class="row"><button class="b" onclick="$(\'omodal\').remove()">Cancel</button><button class="b yes sel" id="obtn">Override</button></div></div>';
+  document.body.appendChild(m);
+  $('obtn').onclick = function(){
+    var r = $('oreason').value.trim();
+    if (r.length < 10) { $('oerr').textContent = 'Please give a proper reason (at least 10 characters).'; return; }
+    $('omodal').remove(); send(key, d, note || '', r, reasonCat);
+  };
+}
+function send(key, d, note, reason, reasonCat){
+  var c = curCall(), i = c ? c.items.map(function(x){ return x.key; }).indexOf(key) : -1, st = $('st-' + i);
+  if (st) st.textContent = 'saving…';
+  api('setDecision', key, d, note, reason, reasonCat || '').then(function(r){
+    if (!r.unchanged) D.exceptions.forEach(function(e){ if (e.key === key) {
+      e.decision = d; e.reviewer = r.reviewer; e.reviewer_designation = r.designation; e.reviewed_at = r.at; e.reason_cat = r.reason_cat;
+      if (r.override) { e.override_count = (+e.override_count || 0) + 1; e.override_reason = r.override_reason; } else e.review_note = note; } });
+    OPEN_REJECT = null;
+    var cc = curCall(); if (cc) CUR = firstOpen(cc);
+    redrawItems(); drawStrip(); refreshListItem(); render_counts();
+  }).catch(function(e){ if (st) st.innerHTML = '<span class="err">NOT saved: ' + esc(e.message) + '</span>'; });
+}
+function refreshListItem(){ var r = recList().filter(function(x){ return x.fid === SEL; })[0], l = document.querySelector('.li.on'); if (r && l) { var t = document.createElement('div'); t.innerHTML = liHtml(r); l.replaceWith(t.firstChild); } }
+function render_counts(){ setRvCount(); }
+
+function playCall(){ var cc = recCalls(SEL).filter(function(x){ return x.cid === SELC; })[0]; if (cc) playAt(secs(cc.start)); }
+function playAt(s, seek){
+  if (!SEL) return; var fid = SEL, a = $('aud'); if (!a) return;
+  document.querySelectorAll('audio').forEach(function(x){ if (x !== a) x.pause(); });
+  var goTo = function(){ a.currentTime = Math.max(0, s - (seek ? 1 : 0)); a.play(); };
+  if (a.src && a.dataset.fid === fid) { goTo(); return; }
+  if (AUDIO[fid]) { a.src = AUDIO[fid]; a.dataset.fid = fid; a.addEventListener('loadedmetadata', goTo, {once: true}); return; }
+  toast('Loading audio…');
+  api('getAudio', fid).then(function(url){ AUDIO[fid] = url; var b = $('aud'); if (!b) return; b.src = url; b.dataset.fid = fid; b.addEventListener('loadedmetadata', goTo, {once: true}); })
+    .catch(function(e){ toast('Audio not available: ' + e.message); });
+}
+document.addEventListener('keydown', function(ev){
+  if (TAB !== 'rv' || !SEL || /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName) || $('omodal')) return;
+  var c = curCall() || {items: [], head: {}}; var x = c.items[CUR];
+  var k = ev.key.toLowerCase();
+  if ((k === 'c' || k === 'n' || k === 'l') && held(SEL, SELC)) { toast('This call is on hold until its correction is re-checked.'); return; }
+  if (k === 'c' && x) dec(x.key, 'confirmed'); else if (k === 'n' && x) openReject(x.key); else if (k === 'l' && x) dec(x.key, 'listen');
+  else if (k === ' ') { ev.preventDefault(); var a = $('aud'); if (a && a.src && !a.paused) a.pause(); else if (x) playAt(secs(x.flag_time), 1); else playCall(); }
+  else if (k === 'j') { if (!$('nextbtn').disabled) go(1); } else if (k === 'k') go(-1);
+  else if (k === 'arrowdown' && CUR < c.items.length - 1) { ev.preventDefault(); CUR++; redrawItems(); } else if (k === 'arrowup' && CUR > 0) { ev.preventDefault(); CUR--; redrawItems(); }
+});
+
+function hist(key){
+  api('getHistory', key).then(function(rows){
+    var m = document.createElement('div'); m.className = 'modal'; m.id = 'hmodal';
+    m.innerHTML = '<div class="box" style="width:min(720px,95vw)"><h2>Decision history</h2>' + (rows.length ? '<table><tr><th>When</th><th>From</th><th>To</th><th>By</th><th>Reason / note</th></tr>' +
+      rows.map(function(r){ return '<tr><td>' + esc(r.at) + '</td><td>' + esc(r.from) + '</td><td>' + esc(r.to) + (r.reason_cat ? ' – ' + esc(r.reason_cat) : '') + '</td><td>' + esc(r.by_name) + ', ' + esc(r.by_designation) + '</td><td>' + esc(r.reason_or_note) + '</td></tr>'; }).join('') + '</table>'
+      : '<p>No decisions yet.</p>') + '<div class="row"><button class="b" onclick="$(\'hmodal\').remove()">Close</button></div></div>';
+    document.body.appendChild(m);
+  });
+}
+function exportPdf(){
+  var b = $('pdfbtn'); b.disabled = true; b.textContent = 'Preparing PDF…';
+  api('exportPdf', {from: F.from, to: F.to, station: F.station, status: F.status}).then(function(r){ download(r); toast('PDF downloaded and saved to Reports.'); })
+    .catch(function(e){ toast('PDF failed: ' + e.message); }).then(function(){ b.disabled = false; b.textContent = 'Export PDF'; });
+}
+
+// ---------------- Audio unclear ----------------
+var AF = 'pending';
+function renderAudio(){
+  var fl = D.files.filter(function(f){ return f.audio_flag === 'unclear' || f.audio_decision; }).filter(function(f){
+    return AF === 'all' || (AF === 'pending' ? !f.audio_decision && f.audio_flag === 'unclear' : f.audio_decision === AF); })
+    .sort(function(a, b){ return a.date < b.date ? 1 : -1; });
+  var so = function(v, t){ return '<option value="' + v + '" ' + (AF === v ? 'selected' : '') + '>' + t + '</option>'; };
+  var h = '<div class="card"><div class="help">The tool could not use these recordings, so they were not checked against the SOP. Listen and decide:<br>' +
+    '<b>Empty / incomplete</b> – nothing (or almost nothing) recorded, or the call is cut off. <b>Unclear</b> – talk is there but cannot be made out. Both go into the daily letter, on separate rows.<br>' +
+    '<b>Audio OK – recheck</b> – the audio is fine; the clip is listened to again in the next run and its calls come up for normal review.<br>' +
+    '&#128274; The first decision locks the clip; changing it later needs a written reason, and both decisions stay in the history.</div>' +
+    '<div class="filters"><label>Show<select onchange="AF=this.value;render()">' + so('pending', 'Waiting for decision') + so('empty', 'Empty / incomplete') + so('unclear', 'Unclear') + so('ok_recheck', 'Sent for recheck') + so('rechecked', 'Rechecked') + so('all', 'All') + '</select></label></div></div>';
+  if (!fl.length) h += '<div class="card empty">Nothing to show.</div>';
+  fl.forEach(function(f){
+    var k = q(f.file_id);
+    h += '<div class="card"><b>' + esc(dmy(f.date)) + ' · ' + esc(f.station) + ' · LC ' + esc(f.gates || '?') + '</b><div class="help" style="margin:2px 0 6px">' + esc(f.recording) + ' · ' + esc(Math.round(+f.duration_s || 0)) + ' s · tool quality: ' + esc(f.quality || '–') + ' · calls found: ' + esc(f.calls || 0) + (f.audio_guess ? ' · <b>tool\'s guess: ' + (f.audio_guess === 'empty' ? 'empty / incomplete' : 'unclear') + '</b>' : '') + '</div>' +
+      '<audio controls preload="none" id="aa-' + esc(f.file_id) + '" style="width:100%"></audio><div class="acts"><button class="b lis" onclick="loadA(\'' + k + '\')">&#9654; Load &amp; play</button>' +
+      '<button class="b yes' + (f.audio_decision === 'empty' ? ' sel' : '') + '" onclick="adec(\'' + k + '\',\'empty\')">Empty / incomplete</button>' +
+      '<button class="b yes' + (f.audio_decision === 'unclear' ? ' sel' : '') + '" onclick="adec(\'' + k + '\',\'unclear\')">Unclear</button>' +
+      '<button class="b no' + (f.audio_decision === 'ok_recheck' ? ' sel' : '') + '" onclick="adec(\'' + k + '\',\'ok_recheck\')">Audio OK – recheck</button>' +
+      '<span class="state" id="as-' + esc(f.file_id) + '">' + (f.audio_decision ? '&#128274; ' + esc(ADEC[f.audio_decision] || f.audio_decision) + ' · ' + esc(f.audio_reviewer) + ', ' + esc(f.audio_designation) + ' · ' + esc(f.audio_reviewed_at) : 'not decided yet') +
+      '</span> <a class="lnk" onclick="hist(\'AUDIO|' + k + '\')">history</a></div></div>';
+  });
+  $('main').innerHTML = h;
+}
+function loadA(fid){
+  var a = $('aa-' + fid); if (a.src) { a.play(); return; }
+  var go = function(u){ a.src = u; a.play(); };
+  if (AUDIO[fid]) go(AUDIO[fid]); else { toast('Loading audio…'); api('getAudio', fid).then(function(u){ AUDIO[fid] = u; go(u); }).catch(function(e){ toast(e.message); }); }
+}
+function adec(fid, d){
+  var f = D.fileMap[fid]; if (f.audio_decision === d) return;
+  var doIt = function(reason){
+    $('as-' + fid).textContent = 'saving…';
+    api('setAudioDecision', fid, d, '', reason || '').then(function(r){ if (!r.unchanged) { f.audio_decision = d; f.audio_reviewer = r.reviewer; f.audio_designation = r.designation; f.audio_reviewed_at = r.at; } render(); })
+      .catch(function(e){ $('as-' + fid).innerHTML = '<span class="err">NOT saved: ' + esc(e.message) + '</span>'; });
+  };
+  if (f.audio_decision === 'unclear' || f.audio_decision === 'empty' || f.audio_decision === 'ok_recheck') {
+    var r = prompt('This decision is locked (' + ADEC[f.audio_decision] + ' by ' + f.audio_reviewer + '). Give the reason for overriding it (at least 10 characters):');
+    if (r === null) return; if (r.trim().length < 10) { toast('Override needs a reason of at least 10 characters.'); return; } doIt(r.trim());
+  } else doIt('');
+}
+
+// ---------------- Upload position ----------------
+function renderUp(){
+  var h = '<div class="card"><div class="help">' + esc(D.meta.cutoff_rule || '') + '<br>Gates with no clip after the cutoff are <b>NOT uploaded</b>; clips that came after the cutoff are shown as <b>late</b> with the upload time.</div>';
+  if (!D.upload.length) { $('main').innerHTML = h + '<div class="empty">No data yet.</div></div>'; return; }
+  h += '<div style="overflow:auto"><table><tr><th>Date</th><th>Cutoff</th><th class="num">Gates</th><th class="num">On time</th><th class="num">Late</th><th class="num">NOT uploaded</th><th>Gates NOT uploaded</th><th>Uploaded late</th></tr>';
+  D.upload.forEach(function(r){
+    h += '<tr><td>' + esc(r['Date']) + '</td><td>' + esc(r['Cutoff']) + '</td><td class="num">' + esc(r['Active gates']) + '</td><td class="num">' + esc(r['Uploaded on time']) +
+      '</td><td class="num">' + esc(r['Uploaded late']) + '</td><td class="num bigred">' + esc(r['NOT uploaded']) + '</td><td>' + esc(r['Gates NOT uploaded']) + '</td><td>' + esc(r['Gates uploaded LATE (upload time)']) + '</td></tr>';
+  });
+  $('main').innerHTML = h + '</table></div></div>';
+}
+
+// ---------------- Station summary ----------------
+function renderSt(){
+  var s = {}, z = function(){ return {calls: 0, pass: 0, fail: 0, br: 0, conf: 0, rej: 0}; };
+  D.calls.forEach(function(c){ var x = s[c.station] = s[c.station] || z(); x.calls++; if (c.verdict === 'pass') x.pass++; if (c.verdict === 'fail') x.fail++; });
+  D.exceptions.forEach(function(e){ if (e.status !== 'breach') return; var x = s[e.station] = s[e.station] || z(); x.br++; if (e.decision === 'confirmed') x.conf++; if (e.decision === 'rejected') x.rej++; });
+  var h = '<div class="card"><div class="help">Processed calls of the last 75 days by station. "Compliant" = calls with no SOP gap found.</div><div style="overflow:auto"><table><tr><th>Station</th><th class="num">Calls</th><th class="num">Compliant</th><th class="num">With gap</th><th class="num">Compliance %</th><th class="num">Gaps found</th><th class="num">Confirmed</th><th class="num">Not a breach</th></tr>';
+  Object.keys(s).sort().forEach(function(k){ var x = s[k], p = x.calls ? Math.round(100 * x.pass / x.calls) : 0;
+    h += '<tr><td>' + esc(k) + '</td><td class="num">' + x.calls + '</td><td class="num">' + x.pass + '</td><td class="num">' + x.fail + '</td><td class="num">' + p + '%</td><td class="num">' + x.br + '</td><td class="num">' + x.conf + '</td><td class="num">' + x.rej + '</td></tr>'; });
+  $('main').innerHTML = h + '</table></div></div>';
+}
+
+// ---------------- Reports ----------------
+function renderReports(){
+  $('main').innerHTML = '<div class="card"><h3>Reports</h3><div class="help">Letters, exception PDFs and the Excel registers (rebuilt by every run). Click to download.</div>' +
+    '<div class="form" style="margin-bottom:10px"><label>Exception PDF from<input type="date" id="pf" value="' + (F.from || isoToday(-7)) + '"></label><label>to<input type="date" id="pt" value="' + (F.to || isoToday()) + '"></label>' +
+    '<label>Show<select id="ps"><option value="all">All items</option><option value="confirmed">Confirmed breaches only</option><option value="pending">Waiting for review</option><option value="rejected">Not a breach</option></select></label>' +
+    '<button class="b pri" id="pdfbtn2" onclick="exportPdf2()">Export exception PDF</button></div><div id="rl"><div class="loading">Loading&hellip;</div></div></div>';
+  api('listReports').then(function(l){
+    $('rl').innerHTML = l.length ? '<table><tr><th>File</th><th>Updated</th><th class="num">Size</th><th></th></tr>' + l.map(function(f){
+      return '<tr><td>' + esc(f.name) + '</td><td>' + esc(f.updated) + '</td><td class="num">' + Math.max(1, Math.round(f.size / 1024)) + ' KB</td><td><a class="lnk" onclick="dl(\'' + q(f.id) + '\',this)">Download</a></td></tr>'; }).join('') + '</table>' : '<div class="empty">No reports yet.</div>';
+  }).catch(function(e){ $('rl').innerHTML = '<div class="err">' + esc(e.message) + '</div>'; });
+}
+function exportPdf2(){
+  var b = $('pdfbtn2'); b.disabled = true; b.textContent = 'Preparing PDF…';
+  api('exportPdf', {from: $('pf').value, to: $('pt').value, station: '', status: $('ps').value}).then(function(r){ download(r); toast('PDF downloaded.'); renderReports(); })
+    .catch(function(e){ toast('PDF failed: ' + e.message); b.disabled = false; b.textContent = 'Export exception PDF'; });
+}
+function dl(id, a){ a.textContent = 'preparing…'; api('downloadReport', id).then(function(r){ download(r); a.textContent = 'Download'; }).catch(function(e){ a.textContent = e.message; }); }
+
+// ---------------- Admin (soft admins and the super-admin) ----------------
+var ADM = null, LRN = null;
+var SOPI = null, SMG = null;
+function renderAdmin(){
+  if (D.user.role !== 'Admin') { $('main').innerHTML = '<div class="card empty">Admins only.</div>'; return; }
+  $('main').innerHTML = '<div class="loading">Loading&hellip;</div>';
+  Promise.all([api('getLearning'), api('getSop'), api('getSmGates')]).then(function(r){ LRN = r[0]; SOPI = r[1]; SMG = r[2]; drawAdmin(); })
+    .catch(function(e){ $('main').innerHTML = '<div class="card empty">' + esc(e.message) + '</div>'; });
+}
+function drawAdmin(msg){
+  var h = (msg ? '<div class="card" style="background:#ecfdf5;border-color:#86efac">' + esc(msg) + '</div>' : '');
+  h += sopCard();
+  h += smGatesCard();
+  var lf = LRN.learned.filter(function(f){ return f.status === 'approved'; });
+  h += '<div class="card"><h3>Learned fixes in force</h3><div class="help">Approved by the super-admin from repeated "Not a breach" decisions.</div>' + (lf.length ? '<table><tr><th>#</th><th>Rule</th><th>Station / LC</th><th>Reason</th><th>Approved</th></tr>' + lf.map(function(f){
+      return '<tr><td>' + esc(f.id) + '</td><td>' + esc(f.rule_title) + '</td><td>' + esc(f.station) + ' / ' + esc(f.lc) + '</td><td>' + esc(f.reason_cat) + ' (' + esc(f.count) + 'x)</td><td>' + esc(f.by_name) + ' ' + esc(f.at) + '</td></tr>'; }).join('') + '</table>' : '<div class="help">None yet.</div>') + '</div>';
+  h += strictCard();
+  $('main').innerHTML = h;
+}
+function strictCard(){
+  return '<div class="card"><h3>How strict is each rule</h3><div class="help">High "Not a breach" % means the rule may be too strict or the tool mishears that item.</div><table><tr><th>Rule</th><th class="num">Flagged</th><th class="num">Confirmed</th><th class="num">Not a breach</th><th class="num">Not-a-breach %</th><th class="num">Auto-cleared</th></tr>' +
+    LRN.strictness.sort(function(a, b){ return b.rejected / Math.max(1, b.confirmed + b.rejected) - a.rejected / Math.max(1, a.confirmed + a.rejected); }).map(function(s){
+      var dcd = s.confirmed + s.rejected; return '<tr><td>' + esc(s.rule_title) + '</td><td class="num">' + s.flagged + '</td><td class="num">' + s.confirmed + '</td><td class="num">' + s.rejected + '</td><td class="num">' + (dcd ? Math.round(100 * s.rejected / dcd) + '%' : '–') + '</td><td class="num">' + s.auto + '</td></tr>'; }).join('') + '</table></div>';
+}
+function smGatesCard(){
+  var l = SMG || [];
+  return '<div class="card"><h3>Stations controlling more than one NI LC gate (' + l.length + ')</h3><div class="help">PCOM/ER letter dated 27.11.2026: a second SM is to be provided at stations having more than one NI LC gate. ' +
+    '"Recordings with several gates" counts the last 30 days\' recordings in which one call file covers more than one gate.</div>' +
+    (l.length ? '<table><tr><th>Station</th><th class="num">NI LC gates</th><th>Gates</th><th class="num">Recordings (30 days)</th><th class="num">With several gates</th><th>Last such day</th></tr>' + l.map(function(s){
+      return '<tr><td>' + esc(s.station) + '</td><td class="num">' + s.gates.length + '</td><td>' + esc(s.gates.join(', ')) + '</td><td class="num">' + s.files + '</td><td class="num">' + s.multi + '</td><td>' + (s.last ? esc(dmy(s.last)) : '–') + '</td></tr>'; }).join('') + '</table>' : '<div class="help">None.</div>') + '</div>';
+}
+
+// ---------------- Settings (super-admin only, decision 31-12-2026) ----------------
+var SET = {log: null, ses: null, ev: ''};
+function renderSettings(){
+  if (!D.user.super) { $('main').innerHTML = '<div class="card empty">Super-admin only.</div>'; return; }
+  $('main').innerHTML = '<div class="loading">Loading&hellip;</div>';
+  Promise.all([api('listUsers'), api('getLearning'), api('getSop'), api('getLoginLog'), api('listSessions')]).then(function(r){
+    ADM = r[0]; LRN = r[1]; SOPI = r[2]; SET.log = r[3]; SET.ses = r[4]; drawSettings(); })
+    .catch(function(e){ $('main').innerHTML = '<div class="card empty">' + esc(e.message) + '</div>'; });
+}
+function drawSettings(msg){
+  var h = (msg ? '<div class="card" style="background:#ecfdf5;border-color:#86efac">' + esc(msg) + '</div>' : '');
+  h += sopApprovalsCard();
+  // active logins
+  h += '<div class="card"><h3>Who is logged in now (' + SET.ses.length + ')</h3><div class="help">A login lasts 15 days on that phone / PC. "Log out" ends it at once; the official must ask for a new code to come back.</div>' +
+    (SET.ses.length ? '<table><tr><th>Name</th><th>Email</th><th>Logged in</th><th>Device</th><th>Valid until</th><th></th></tr>' + SET.ses.map(function(x){
+      return '<tr><td>' + esc(x.name) + (x.designation ? ', ' + esc(x.designation) : '') + '</td><td>' + esc(x.email) + '</td><td>' + esc(x.since || '–') + '</td><td>' + esc(x.device || '–') + '</td><td>' + esc(x.until) + '</td><td><a class="lnk" style="color:var(--red)" onclick="endSes(\'' + q(x.key) + '\',\'' + q(x.name || x.email) + '\')">Log out</a></td></tr>'; }).join('') + '</table>' : '<div class="help">Nobody.</div>') + '</div>';
+  // login log
+  var evs = {}; SET.log.forEach(function(r){ evs[r.event] = 1; });
+  var rows = SET.log.filter(function(r){ return !SET.ev || r.event === SET.ev; });
+  h += '<div class="card"><h3>Login log</h3><div class="help">Every login code asked for, every login, wrong or expired code, unregistered email, logout and login ended by you. Latest first (last 500).</div>' +
+    '<div class="form"><label>Show<select onchange="SET.ev=this.value;drawSettings()"><option value="">Everything</option>' + Object.keys(evs).sort().map(function(e){ return '<option' + (e === SET.ev ? ' selected' : '') + '>' + esc(e) + '</option>'; }).join('') + '</select></label></div>' +
+    '<div style="overflow:auto;max-height:420px"><table><tr><th>When</th><th>What</th><th>Email</th><th>Name</th><th>Detail</th><th>Device</th></tr>' + rows.map(function(r){
+      var bad = /wrong|not registered|too many|expired|ended|inactive|deleted/.test(r.event);
+      return '<tr><td>' + esc(r.at) + '</td><td>' + (bad ? '<span class="badge bd-amber">' + esc(r.event) + '</span>' : esc(r.event)) + '</td><td>' + esc(r.email) + '</td><td>' + esc(r.name) + '</td><td>' + esc(r.detail) + '</td><td>' + esc(r.device) + '</td></tr>'; }).join('') + '</table></div></div>';
+  // users
+  h += '<div class="card"><h3>Add / update an official</h3><div class="help">Only you can add or change officials. Any email address works; the official logs in with a code sent to that email. ' +
+    '<b>Admin</b> = soft admin: review, overrides, rescans, letters and SOP proposals (which wait for your approval). Admins cannot add users or open Settings. Making a user inactive logs them out.</div><div class="form">' +
+    '<label>Email<input id="ue" size="28" placeholder="name@example.com"></label><label>Name<input id="un" size="20"></label>' +
+    '<label>Designation (free text)<input id="ud" size="22" list="dlist" placeholder="e.g. AEN/BWN"><datalist id="dlist">' + ADM.designations.map(function(d){ return '<option value="' + esc(d) + '">'; }).join('') + '</datalist></label>' +
+    '<label>Role<select id="ur"><option>Reviewer</option><option>Admin</option></select></label><label>Active<select id="ua"><option value="yes">Yes</option><option value="no">No</option></select></label>' +
+    '<button class="b pri" onclick="saveUser()">Save</button></div><div class="err" id="uerr"></div></div>' +
+    '<div class="card"><h3>Officials (' + ADM.users.length + ' + you as super-admin)</h3><div style="overflow:auto"><table><tr><th>Email</th><th>Name</th><th>Designation</th><th>Role</th><th>Active</th><th>Added by / on</th><th></th></tr>' +
+    '<tr><td>' + esc(ADM.super) + '</td><td colspan="2">' + esc(D.user.name) + ', ' + esc(D.user.designation) + '</td><td><b>Super-admin</b></td><td>yes</td><td colspan="2" class="state">fixed in the program; cannot be changed</td></tr>' +
+    ADM.users.map(function(u, i){ return '<tr><td>' + esc(u.email) + '</td><td>' + esc(u.name) + '</td><td>' + esc(u.designation) + '</td><td>' + esc(u.role) + '</td><td>' + esc(u.active) + '</td><td>' + esc(u.added_by) + ' ' + esc(u.added_at) + '</td><td><a class="lnk" onclick="editUser(' + i + ')">edit</a> &nbsp; <a class="lnk" style="color:var(--red)" onclick="delUser(\'' + q(u.email) + '\')">delete</a></td></tr>'; }).join('') + '</table></div></div>' +
+    '<div class="card"><h3>Saved designations (suggestions only &mdash; any designation can be typed)</h3><div>' + ADM.designations.map(function(d){ return '<span class="chip">' + esc(d) + '<a title="remove" onclick="delDesig(\'' + q(d) + '\')">&times;</a></span>'; }).join('') +
+    '</div><div class="form" style="margin-top:8px"><label>New designation<input id="nd" placeholder="e.g. AEN/BWN"></label><button class="b" onclick="addDesig()">Add</button></div></div>';
+  // system settings
+  h += '<div class="card"><h3>Review starts from</h3><div class="help">Calls recorded before this date are not shown in Review or counted as pending (they stay in the sheet and the Excel register).</div>' +
+    '<div class="form"><label>Recording date<input type="date" id="rfrom" value="' + esc(D.review_from || '') + '"></label><button class="b pri" onclick="saveReviewFrom()">Save</button></div></div>';
+  h += '<div class="card"><h3>Suggestions from repeated "Not a breach" (' + LRN.suggestions.length + ')</h3><div class="help">A pattern is suggested when the same rule at the same gate is marked "Not a breach" for the same reason ' +
+    '5 or more times. Approving it auto-clears future flags of that pattern (still visible, greyed; 1 in 10 is shown again as a spot-check). Only you can approve.</div>' +
+    (LRN.suggestions.length ? LRN.suggestions.map(function(s, i){
+      return '<div class="item"><div class="what">' + esc(s.rule_title) + ' · ' + esc(s.station) + ' · LC ' + esc(s.lc) + '</div><div class="why">Marked "Not a breach – ' + esc(s.reason_cat) + '" <b>' + s.count + ' times</b> by ' + esc(s.reviewers.join(', ')) + '.</div>' +
+        '<div class="sop"><span>Examples:</span> ' + esc(s.examples.join(' | ')) + '</div><div class="acts"><button class="b no sel" onclick="sugg(' + i + ',true)">Approve fix</button><button class="b" onclick="sugg(' + i + ',false)">Reject</button></div></div>';
+    }).join('') : '<div class="help">No suggestions yet.</div>') + '</div>';
+  var lf = LRN.learned.filter(function(f){ return f.status === 'approved' || f.status === 'off'; });
+  h += '<div class="card"><h3>Learned fixes</h3>' + (lf.length ? '<table><tr><th>#</th><th>Rule</th><th>Station / LC</th><th>Reason</th><th>Approved</th><th>Status</th><th></th></tr>' + lf.map(function(f){
+      return '<tr><td>' + esc(f.id) + '</td><td>' + esc(f.rule_title) + '</td><td>' + esc(f.station) + ' / ' + esc(f.lc) + '</td><td>' + esc(f.reason_cat) + ' (' + esc(f.count) + 'x)</td><td>' + esc(f.by_name) + ' ' + esc(f.at) + '</td><td>' + (f.status === 'approved' ? '<span class="badge bd-green">on</span>' : '<span class="badge bd-grey">off</span>') +
+        '</td><td><a class="lnk" onclick="fixOn(\'' + q(f.id) + '\',' + (f.status !== 'approved') + ')">' + (f.status === 'approved' ? 'switch off' : 'switch on') + '</a></td></tr>'; }).join('') + '</table>' : '<div class="help">None yet.</div>') + '</div>';
+  $('main').innerHTML = h;
+}
+function endSes(key, who){
+  if (!confirm('Log out ' + who + ' from that device now?')) return;
+  api('endSession', key).then(function(){ return api('listSessions'); }).then(function(l){ SET.ses = l; return api('getLoginLog'); }).then(function(g){ SET.log = g; drawSettings(who + ' was logged out.'); }).catch(function(e){ toast(e.message); });
+}
+// ---------------- files with no date / gate: manual check (decision 19-11-2026) ----------------
+var MSEL = null;
+function renderManual(){
+  var list = D.unmatched || [];
+  var so = function(v, t){ return '<option value="' + v + '" ' + (F.status === v ? 'selected' : '') + '>' + t + '</option>'; };
+  if (!MSEL && list.length) MSEL = list[0].drive_id;
+  var h = '<div class="rv" id="rv"><div><div class="card filtersbox" style="padding:10px"><div class="filters"><label>Show<select onchange="F.status=this.value;SEL=null;render()">' +
+    so('pending', 'Waiting for review') + so('confirmed', 'Confirmed') + so('rejected', 'Not a breach') + so('all', 'All') + so('manual', 'Needs manual check (' + list.length + ')') + '</select></label></div>' +
+    '<div class="help" style="margin:6px 0 0">Uploaded in the last 45 days. The date and / or gate could not be read from the file name or folder. Nothing is hidden: give the missing details and the next check processes the clip and the letter counts it.</div></div>' +
+    '<div class="list">' + (list.length ? list.map(function(u){
+      var a = D.assigned[u.drive_id];
+      return '<div class="li' + (u.drive_id === MSEL ? ' on' : '') + '" onclick="MSEL=\'' + q(u.drive_id) + '\';render()"><div class="t">' + esc(u.name) + '</div><div class="s">uploaded ' + esc(u.uploaded_at) + ' · <span class="badge bd-amber">' + esc(u.problem) + '</span>' +
+        (a ? ' <span class="badge bd-blue">given by ' + esc(a.by) + '</span>' : '') + '</div></div>'; }).join('') : '<div class="empty">Every recent file has a date and a gate.</div>') + '</div></div>' +
+    '<div class="det card" id="det"></div></div>';
+  $('main').innerHTML = h;
+  var u = list.filter(function(x){ return x.drive_id === MSEL; })[0];
+  if (!u) { $('det').innerHTML = '<div class="empty">Select a file on the left.</div>'; return; }
+  var a = D.assigned[u.drive_id];
+  $('det').innerHTML = '<h2>' + esc(u.name) + '</h2><div class="m">Folder: ' + esc(u.folder || '/') + ' · uploaded ' + esc(u.uploaded_at) + '</div>' +
+    '<table class="ck"><tr><td>Date read from name / folder</td><td>' + (u.date ? esc(dmy(u.date)) : '<span class="bad">not found</span>') + '</td></tr><tr><td>Station</td><td>' + (u.station ? esc(u.station) : '<span class="bad">not found</span>') +
+    '</td></tr><tr><td>Gate(s)</td><td>' + (u.gates ? esc(u.gates) : '<span class="bad">not found</span>') + '</td></tr></table>' +
+    (a ? '<div class="fixnote">&#9998; Given by ' + esc(a.by) + ': ' + (a.date ? esc(dmy(a.date)) + ' ' : '') + esc(a.station || '') + ' ' + esc(a.gates || '') + ' &ndash; applied at the next check. You can change it below.</div>' : '') +
+    '<div id="asg"></div>';
+  toggleAssign(u.drive_id, u.file_id, (a && a.date) || u.date, (a && a.station) || u.station, true);
+}
+function toggleAssign(driveId, fid, dateIso, station, keep){
+  var box = $('asg'); if (!box) return;
+  if (box.innerHTML && !keep) { box.innerHTML = ''; return; }
+  if (!driveId) { box.innerHTML = '<div class="err">This recording has no Drive reference yet; it will after the next check.</div>'; return; }
+  var sts = {}; (D.gates || []).forEach(function(g){ sts[g.station] = 1; });
+  box.innerHTML = '<div class="fixbar" style="margin:6px 0 10px"><b>Correct date / gate</b>' +
+    '<label>Recording date<input type="date" id="as-d" value="' + esc(String(dateIso || '').slice(0, 10)) + '"></label>' +
+    '<label>Station<select id="as-s" onchange="drawGates()"><option value="">–</option>' + Object.keys(sts).sort().map(function(s){ return '<option' + (s === station ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select></label>' +
+    '<span id="as-g"></span><button class="b pri sm" onclick="saveAssign(\'' + q(driveId) + '\',\'' + q(fid || '') + '\')">Save</button>' +
+    '<div class="help" style="margin:2px 0 0">Saved with your name. Applied at the next check (or press "Apply corrections &amp; re-check now"); the letter then counts the clip for that gate and day.</div></div>';
+  drawGates();
+}
+function drawGates(){
+  var st = $('as-s').value, g = (D.gates || []).filter(function(x){ return x.station === st; });
+  $('as-g').innerHTML = g.map(function(x){ return '<label style="flex-direction:row;align-items:center;gap:4px"><input type="checkbox" class="as-gc" value="' + esc(x.lc) + '"' + (g.length === 1 ? ' checked' : '') + '> LC ' + esc(x.lc) + '</label>'; }).join(' ');
+}
+function saveAssign(driveId, fid){
+  var gates = Array.prototype.map.call(document.querySelectorAll('.as-gc:checked'), function(c){ return c.value; }).join(',');
+  api('assignFile', driveId, fid, $('as-d').value, $('as-s').value, gates).then(function(r){
+    D.assigned[driveId] = {drive_id: driveId, date: $('as-d').value, station: $('as-s').value, gates: gates, by: D.user.name}; D.corr = r.waiting;
+    toast('Saved. Applied at the next check.'); render();
+  }).catch(function(e){ toast(e.message); });
+}
+
+// ---------------- SOP (SOP 3: Railway Board letter 2026/TT-IV/12/7 dated 10.11.2026; changes by Admins wait for the super-admin) ----------------
+var SOP_LBL = [['Closing – information call (SM tells the gateman to close)', [['sm_train_number', 'SM gives the train number (not for goods / non-scheduled trains)'], ['sm_line', 'SM gives the line / direction (UP/DN or line name)'], ['sm_time', 'SM gives the time'], ['sm_pn', 'SM gives a private number'], ['pn_repeat_information', 'Private number said back by the other side']]],
+  ['Closing – confirmation call (gateman reports the gate closed)', [['gm_gate_closed', 'Gateman says the gate is closed'], ['gm_pn', 'Gateman gives a private number'], ['gm_train_number', 'Gateman gives the train number'], ['gm_line', 'Gateman gives the line / direction'], ['gm_time', 'Gateman gives the time'], ['pn_repeat_confirmation', 'Private number said back by the other side']]],
+  ['Gate opening (gateman asks, SM authorises)', [['gm_trains_passed', 'Gateman confirms all trains have passed completely (tail lamp / last vehicle)'], ['opening_pns', 'Private numbers given by both (gateman asking, SM authorising)'], ['pn_repeat_opening', 'Private numbers said back by the other side']]],
+  ['Any other call', [['pn_other', 'Private numbers given by both'], ['pn_repeat_other', 'Private numbers said back by the other side']]],
+  ['Sequence of calls', [['opened_without_permission', 'Gate (normally open to road) reported closed twice with no opening permission call between – the reviewer confirms']]]];
+var SOP_OPT = [['required', 'Required (a miss is a breach)'], ['noted', 'Noted only (not counted)'], ['off', 'Not checked']];
+function sopItems(st){ var it = (st && st.version === 3 && st.items) || {}, d = (SOPI && SOPI.defaults) || {}, o = {}; Object.keys(d).forEach(function(k){ o[k] = it[k] || d[k]; }); return o; }
+function optTxt(v){ var o = SOP_OPT.filter(function(x){ return x[0] === v; })[0]; return o ? o[1] : v; }
+function sopCard(){
+  var x = SOPI || {}, cur = x.current, st = (cur && cur.settings) || {}, can = x.can_edit, items = sopItems(st);
+  var sel = function(k){ return '<select class="sop-i" data-k="' + k + '"' + (can ? '' : ' disabled') + '>' + SOP_OPT.map(function(o){ return '<option value="' + o[0] + '"' + (o[0] === items[k] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'; };
+  var h = '<div class="card"><h3>SOP in force</h3>' + (cur ? '<div class="help">In force for recordings from <b>' + esc(dmy(cur.effective_from)) + '</b> (saved by ' + esc(cur.by) + ', ' + esc(cur.at) + (cur.approved_by ? '; approved: ' + esc(cur.approved_by) : '') + ' &ndash; ' + esc(cur.reason) + '). Older recordings stay judged by the SOP of their day.' +
+      (st.version !== 3 ? ' <b>This is the older SOP (before the Railway Board letter of 10.11.2026).</b>' : '') + '</div>' : '<div class="help">The original SOP is in force.</div>') +
+    '<table class="ck">' + SOP_LBL.map(function(g){ return '<tr><th colspan="2">' + esc(g[0]) + '</th></tr>' + g[1].map(function(i){ return '<tr><td>' + esc(i[1]) + '</td><td>' + sel(i[0]) + '</td></tr>'; }).join(''); }).join('') +
+    '<tr><td>Goods / non-scheduled trains: train number not required</td><td><input type="checkbox" id="sop-g"' + (st.goods_exempt !== false ? ' checked' : '') + (can ? '' : ' disabled') + '></td></tr></table>' +
+    '<div class="help" style="margin-top:6px">The banner flag / red lamp cannot be heard on a recording and is not checked. A time counts only when it is clearly a clock time. Every breach goes to a reviewer before it reaches the letter or the PDF.</div>';
+  if (can) h += '<div class="form" style="margin-top:10px"><label>In force for recordings from<input type="date" id="sop-d" value="' + esc((cur && cur.effective_from) || isoToday()) + '"></label>' +
+    '<label style="flex:1 1 260px">Reason / reference<input id="sop-r" placeholder="e.g. Sr DOM/HWH letter dated …"></label><button class="b pri" onclick="saveSop()">' + (x.is_super ? 'Save SOP' : 'Send for approval') + '</button></div>' +
+    (x.is_super ? '' : '<div class="help">Your change goes to the super-admin for approval. It is not in force until approved.</div>') + '<div class="err" id="sop-e"></div>';
+  if (x.pending && x.pending.length && !x.is_super) h += '<div class="fixnote" style="margin-top:10px">' + x.pending.length + ' SOP change(s) waiting for the super-admin: ' + x.pending.map(function(p){ return 'from ' + esc(dmy(p.effective_from)) + ' by ' + esc(p.by); }).join('; ') + '.</div>';
+  if (cur && x.relisten && x.relisten.count) h += '<div class="fixnote" style="margin-top:10px">' + x.relisten.count + ' recording(s) from ' + esc(dmy(cur.effective_from)) +
+    ' were listened to with older instructions. They are checked under this SOP from their transcript; listening again (needed for "all trains passed") costs about &#8377;' + x.relisten.cost + ' of AI credit.' +
+    (x.is_super ? ' <button class="b sm" onclick="relisten(' + x.relisten.count + ',' + x.relisten.cost + ')">Listen again</button>' : '') + '</div>';
+  if (x.history && x.history.length > 1) h += '<div class="help" style="margin-top:8px">History: ' + x.history.map(function(r){ return esc(r.at) + ' – from ' + esc(dmy(r.effective_from)) + ', ' + esc(r.by) + ' (' + esc(r.status) + (r.decided_by && r.status !== 'pending' ? ' by ' + esc(r.decided_by) : '') + ')'; }).join('; ') + '</div>';
+  return h + '</div>';
+}
+function sopApprovalsCard(){
+  var x = SOPI || {}, p = x.pending || [], cur = sopItems((x.current && x.current.settings) || {});
+  var h = '<div class="card"><h3>SOP approvals (' + p.length + ')</h3>';
+  if (!p.length) return h + '<div class="help">No SOP change is waiting. Changes you make yourself (Admin tab) are in force at once.</div></div>';
+  p.forEach(function(pr){
+    var it = sopItems(pr.settings || {}), diff = [];
+    SOP_LBL.forEach(function(g){ g[1].forEach(function(i){ if (it[i[0]] !== cur[i[0]]) diff.push('<tr><td>' + esc(i[1]) + '</td><td>' + esc(optTxt(cur[i[0]])) + '</td><td><b>' + esc(optTxt(it[i[0]])) + '</b></td></tr>'); }); });
+    var t = pr.trial && pr.trial.result;
+    h += '<div class="item"><div class="what">Proposed by ' + esc(pr.by) + ' on ' + esc(pr.at) + ' &ndash; in force from ' + esc(dmy(pr.effective_from)) + '</div><div class="why">Reason: ' + esc(pr.reason) + '</div>' +
+      (diff.length ? '<table class="ck"><tr><th>Item</th><th>Now</th><th>Proposed</th></tr>' + diff.join('') + '</table>' : '<div class="help">Same items as now (only the date or reason differs).</div>') +
+      '<div class="help" style="margin-top:6px">' + (t ? 'Trial on ' + esc(pr.trial.at) + ' (recordings ' + esc(dmy(t.from)) + ' to ' + esc(dmy(t.to)) + ', ' + t.recordings + ' recordings, ' + t.calls + ' calls): flagged items <b>' + t.before + '</b> now &rarr; <b>' + t.after + '</b> with the proposal.' +
+        (t.rules && t.rules.length ? '<table><tr><th>Rule</th><th class="num">Now</th><th class="num">Proposed</th></tr>' + t.rules.slice(0, 12).map(function(r){ return '<tr><td>' + esc(r[0]) + '</td><td class="num">' + r[1] + '</td><td class="num">' + r[2] + '</td></tr>'; }).join('') + '</table>' : '')
+        : 'Trial of the last 7 days not ready yet (it runs on the next free slot, a few minutes, no AI cost). <a class="lnk" onclick="sopTrial(\'' + q(pr.id) + '\')">Run trial now</a>') + '</div>' +
+      '<div class="acts"><button class="b no sel" onclick="decideSop(\'' + q(pr.id) + '\',true)">Approve</button><button class="b" onclick="decideSop(\'' + q(pr.id) + '\',false)">Reject</button></div></div>';
+  });
+  return h + '</div>';
+}
+function saveSop(){
+  var items = {}; document.querySelectorAll('.sop-i').forEach(function(s){ items[s.getAttribute('data-k')] = s.value; });
+  var d = $('sop-d').value, r = $('sop-r').value.trim(), sup = SOPI && SOPI.is_super;
+  if (!d) { $('sop-e').textContent = 'Choose the date.'; return; }
+  if (r.length < 5) { $('sop-e').textContent = 'Give the reason / reference.'; return; }
+  if (!confirm(sup ? 'Bring this SOP into force for recordings from ' + dmy(d) + '?\n\nRecordings from that date are checked again under it (no AI cost). Confirmed breaches and issued letters stay as they are.'
+                   : 'Send this SOP change (in force from ' + dmy(d) + ') to the super-admin for approval?')) return;
+  $('sop-e').textContent = 'saving…';
+  api('saveSop', d, {items: items, goods_exempt: $('sop-g').checked}, r).then(function(x){
+    SOPI = Object.assign(SOPI || {}, x);
+    toast(x.approved ? (x.started ? 'Saved. Re-checking the recordings with the new SOP (no AI cost) – about 5 minutes.' : 'Saved. The re-check starts as soon as the running check finishes.')
+                     : 'Sent to the super-admin for approval.' + (x.trial_started ? ' A 7-day trial has started.' : ''));
+    TAB = 'ad'; renderAdmin();
+  }).catch(function(e){ $('sop-e').textContent = e.message; });
+}
+function decideSop(id, ok){
+  var note = ok ? (prompt('Note for the record (optional):') || '') : prompt('Reason for rejecting:');
+  if (note === null || (!ok && !String(note).trim())) return;
+  if (ok && !confirm('Approve this SOP change? Recordings from its date are checked again under it (no AI cost).')) return;
+  api('decideSop', id, ok, note).then(function(x){ SOPI = Object.assign(SOPI || {}, x); toast(ok ? 'Approved. The re-check has ' + (x.started ? 'started.' : 'been queued.') : 'Rejected.'); drawSettings(); }).catch(function(e){ toast(e.message); });
+}
+function sopTrial(id){ api('runSopTrial', id).then(function(){ toast('Trial started – about 5 minutes. Open Settings again to see it.'); }).catch(function(e){ toast(e.message); }); }
+function relisten(n, cost){
+  if (!confirm('Listen again to ' + n + ' recording(s) with the new instructions? This uses about ₹' + cost + ' of AI credit.')) return;
+  api('startRelisten').then(function(r){ toast(r.nothing ? 'Nothing to listen to again.' : 'Started: ' + r.count + ' recording(s). Progress is on the Home page.'); }).catch(function(e){ toast(e.message); });
+}
+function sugg(i, ok){
+  var s = LRN.suggestions[i], note = ok ? '' : (prompt('Reason for rejecting this suggestion (optional):') || '');
+  if (ok && !confirm('Approve: auto-clear future "' + s.rule_title + '" flags at ' + s.station + ' LC ' + s.lc + '? You can switch it off later.')) return;
+  api('decideSuggestion', s, ok, note).then(function(){ toast(ok ? 'Fix approved.' : 'Suggestion rejected.'); reload().then(renderSettings); }).catch(function(e){ toast(e.message); });
+}
+function fixOn(id, on){ api('setFixActive', id, on).then(function(){ toast('Updated.'); reload().then(renderSettings); }).catch(function(e){ toast(e.message); }); }
+function editUser(i){ var u = ADM.users[i]; $('ue').value = u.email; $('un').value = u.name; $('ud').value = u.designation; $('ur').value = u.role || 'Reviewer'; $('ua').value = (u.active || 'yes').toLowerCase(); $('ue').scrollIntoView(); }
+function saveUser(){
+  $('uerr').textContent = 'saving…';
+  api('saveUser', $('ue').value, $('un').value, $('ud').value, $('ur').value, $('ua').value)
+    .then(function(){ return api('listUsers'); }).then(function(a){ ADM = a; drawSettings('Saved. The official can now log in with a code sent to that email.'); })
+    .catch(function(x){ $('uerr').textContent = x.message; });
+}
+function saveReviewFrom(){ api('setReviewFrom', $('rfrom').value).then(function(){ return reload(); }).then(function(){ TAB = 'se'; renderSettings(); toast('Review now starts from ' + dmy($('rfrom') ? $('rfrom').value : '')); }).catch(function(e){ toast(e.message); }); }
+function delUser(em){
+  if (!confirm('Delete ' + em + ' from the officials list? They will be logged out and cannot log in again. Their past decisions stay on record.')) return;
+  api('deleteUser', em).then(function(){ return api('listUsers'); }).then(function(a){ ADM = a; drawSettings('Deleted ' + em + '.'); }).catch(function(x){ drawSettings(x.message); });
+}
+function addDesig(){ api('addDesignation', $('nd').value).then(function(l){ ADM.designations = l; drawSettings('Designation added.'); }).catch(function(x){ drawSettings(x.message); }); }
+function delDesig(d){ api('removeDesignation', d).then(function(l){ ADM.designations = l; drawSettings('Designation removed.'); }).catch(function(x){ drawSettings(x.message); }); }
+
+window.addEventListener('resize', function(){ if (TAB === 'rv' && D) { var r = $('rv'); if (r && window.innerWidth > 900) r.classList.remove('showdet'); } });
+start();
+</script>
+</body>
+</html>

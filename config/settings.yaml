@@ -1,0 +1,16 @@
+drive_folder_id: ""        # S&T voice-logger folder: kept in the private register sheet (tab Config, key source_folder_id), never in the code
+audio_keep_days: 120        # our mp3 copies of clips with no flagged item are removed after this many days (the original stays in the S&T folder)
+inbox: inbox            # local folder for manually downloaded clips/zips (relative to lc_audit)
+gemini_models: [gemini-3.5-flash, gemini-3.5-flash-lite, gemini-3.1-flash-lite]   # first = preferred; enable billing later for 3.5-flash
+process_from: 2026-11     # Drive files in month folders before this are listed for coverage but not transcribed
+analysis_mode: audio        # audio = Gemini listens to the clip (accurate, ~Rs 3/clip on 3.5 Flash); text = Gemini/Gemma only labels Sarvam's lines (cheap, weaker - see bench/textmode_*)
+text_models: [gemma-4-26b-a4b-it]   # used only when analysis_mode: text
+upload_cutoff_days_after: 1   # clips for day D must be on Drive by this many days after D ...
+upload_cutoff_time: "07:00"   # ... at this time (IST). Change both freely; reports state the rule used.
+cloud_backlog_days: 1       # cloud run processes today + yesterday only (no AI credit spent on older clips; use Full re-transcribe for specific dates)
+retry_failed_days: 7        # clips that FAILED (speech credit / AI limit / error) in the last 7 days are retried automatically, after today's and yesterday's
+gemini_tier: flex            # flex = same model at half price, slower answer; standard = normal price. Busy/slow Flex falls back to standard per clip
+flex_wait_seconds: 240      # wait this long for a Flex answer before sending the clip on the normal tier
+flex_give_up_after: 2       # after this many Flex misses in one run, the rest of the run uses the normal tier
+parallel_clips: 3           # clips listened to at the same time (each mostly waits on Sarvam / Gemini); 1 = one by one
+run_listen_minutes: 90      # a run stops listening after this many minutes and updates the register (GitHub kills a run at 120 min); the rest wait for the next run

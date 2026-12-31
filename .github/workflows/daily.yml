@@ -1,0 +1,66 @@
+name: Daily LC gate audit
+run-name: ${{ github.event.inputs.mode && format('{0} {1} (from web page)', github.event.inputs.mode, github.event.inputs.dates) || 'Scheduled run' }}
+
+on:
+  # Automatic runs are started by the web page server (Apps Script timers) at 07:05, 11:00, 14:00, 17:00, 19:05 IST;
+  # GitHub's own schedule was delaying runs by several hours.
+  workflow_dispatch:
+    inputs:
+      dates:
+        description: "Dates DD-MM-YYYY (one, comma list, or range a:b). Empty = today + unprocessed of last 7 days"
+        required: false
+        default: ""
+      file_id:
+        description: "Only these recordings (comma list of file ids) - used after a reviewer's correction"
+        required: false
+        default: ""
+      mode:
+        description: "normal (fetch new clips) / export (copy of the register for statistics, saved in the Drive reports folder) / flex-check (tiny test of the cheaper Gemini tier) / reevaluate (re-check stored calls with current rules, no AI cost) / full (re-transcribe the given dates, uses AI credit) / coverage-only / sop-trial (file_id = proposal id: last 7 days checked with a proposed SOP, no AI cost)"
+        required: false
+        default: "normal"
+
+permissions:
+  contents: read
+  actions: write      # a re-listen run cut short by the time limit starts its next part
+
+concurrency:
+  group: lc-audit
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install packages
+        # ffmpeg comes from the imageio-ffmpeg package (kept in the pip cache): no apt-get, about 30 s less per run
+        run: pip install -q -r requirements.txt
+      - name: Run
+        env:
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GOOGLE_TOKEN: ${{ secrets.GOOGLE_TOKEN }}
+          DATES: ${{ github.event.inputs.dates }}
+          FILES: ${{ github.event.inputs.file_id }}
+          MODE: ${{ github.event.inputs.mode }}
+        run: |
+          ARGS=""
+          if [ -n "$DATES" ]; then ARGS="--dates $DATES"; fi
+          if [ "$MODE" = "reevaluate" ]; then ARGS="$ARGS --reevaluate"; fi
+          if [ -n "$FILES" ]; then ARGS="$ARGS --files $FILES"; fi
+          if [ "$MODE" = "coverage-only" ]; then ARGS="$ARGS --coverage-only"; fi
+          if [ "$MODE" = "full" ]; then ARGS="$ARGS --force"; fi
+          if [ "$MODE" = "flex-check" ]; then python flex_check.py; exit 0; fi
+          if [ "$MODE" = "export" ]; then python export_dump.py; exit 0; fi
+          if [ "$MODE" = "sop-trial" ]; then python sop_trial.py "$FILES"; exit 0; fi
+          python cloud_run.py $ARGS
+      - name: Start the next part of a re-listen cut short by the time limit
+        if: always() && hashFiles('continue.txt') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run daily.yml --repo "${{ github.repository }}" --ref main -f mode=full -f dates="$(cat continue.txt)" -f file_id=
