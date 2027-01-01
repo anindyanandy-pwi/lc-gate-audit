@@ -11,7 +11,11 @@ CONTEXT = ("Indian Railways voice-logger / phone recording, Howrah division (Eas
            "and one or more Level-Crossing Gatemen (GM). Languages: Hindi, Bengali, English, code-mixed. Typical content: "
            "train number (5 digits), train name/type, direction UP/DOWN, line (UP/DN/REV/SL), 'gate band / গেট বন্ধ' (gate closed), "
            "private numbers (PN, 2-3 digit numbers given and repeated), clock time, and for gate opening: the gateman saying the train(s) passed completely "
-           "(tail lamp / last vehicle seen) and asking permission to open, the SM authorising with a private number. Numbers may be spoken digit by digit in Hindi, Bengali or English.")
+           "(tail lamp / last vehicle seen) and asking permission to open, the SM authorising with a private number. Numbers may be spoken digit by digit in Hindi, Bengali or English. "
+           "PRIVATE NUMBERS: a number said right after 'private / confirmation / information / open / power number' (प्राइवेट, कन्फर्मेशन, इन्फॉर्मेशन, "
+           "ওপেন নম্বর, নম্বর নিন, नंबर लीजिए ...) is a private number, never a train number. Private numbers are 2-3 digits and are often said twice "
+           "('85, 85'): write numbers that are spoken separately as separate numbers, never joined into one long number (not 8585, not 21459). "
+           "If the other person repeats only the last 2-3 digits of what you heard, that repeat is the private number (e.g. heard 21459, reply '59' -> PN 59).")
 
 DIARIZE_SCHEMA = """Return ONLY JSON:
 {"language": "hi|bn|en|mixed", "quality": "good|fair|poor|silent",

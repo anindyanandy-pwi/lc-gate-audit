@@ -90,7 +90,7 @@ def verify(call):
     v["gm_line"]      = has_words(call, "GM", LINE_WORDS)
     v["gm_closed"]    = has_words(call, "GM", CLOSED_WORDS)
     v["sm_closed_ack"]= has_words(call, "SM", CLOSED_WORDS)
-    excl = {str(n) for n in (x.get("train_number_SM"), x.get("train_number_GM"), x.get("gate_identified"), call.get("gate_mentioned")) if n}
+    excl = {str(n) for n in (x.get("train_number_SM"), x.get("train_number_GM"), x.get("gate_identified"), call.get("gate_mentioned")) if n and str(n) not in (call.get("pn_fix_src") or [])}
     excl |= {e[-3:] for e in excl if len(e) == 5} | {e[-2:] for e in excl if len(e) == 5}
     sm_n, gm_n = pn_numbers(call, excl); both = sorted(sm_n & gm_n, key=int)
     v["pn_both"] = both
@@ -147,7 +147,7 @@ def is_goods(call):
 def pn_exact(call, v):
     """(ok, note): both private numbers spoken by both sides; a number repeated with different digits is a wrong repeat."""
     x = call.get("extracted") or {}
-    excl = {str(n) for n in (x.get("train_number_SM"), x.get("train_number_GM"), x.get("gate_identified"), call.get("gate_mentioned")) if n}
+    excl = {str(n) for n in (x.get("train_number_SM"), x.get("train_number_GM"), x.get("gate_identified"), call.get("gate_mentioned")) if n and str(n) not in (call.get("pn_fix_src") or [])}
     excl |= {e[-3:] for e in excl if len(e) == 5} | {e[-2:] for e in excl if len(e) == 5}
     sm_n, gm_n = pn_numbers(call, excl)
     wrong = []
@@ -175,12 +175,15 @@ def evaluate_v2(doc, sop):
     calls = doc.get("calls") or []
     llm = {c["call_id"]: {f["rule_id"]: f for f in (c.get("llm_findings") or c.get("findings") or []) if isinstance(f, dict) and f.get("rule_id")} for c in calls}
     for c in calls:
+        c["pn_fix"], c["pn_fix_src"], c["pn_unsure"] = {}, [], {}   # older SOP: judged as before
         v = verify(c); typ = c.get("type") or "other"; out = []
+        for pre in ("sm", "gm"):
+            if str(v.get(f"{pre}_train_no") or "") in c["pn_fix_src"]: v[f"{pre}_train_no"] = ""   # a private number heard as a train number
         v["sm_time"] = clock_time(spk_text(c, "SM")); v["gm_time"] = clock_time(spk_text(c, "GM"))
         v["sm_line2"] = bool(v["sm_dir"] or v["sm_line"]); v["gm_line2"] = bool(v["gm_dir"] or v["gm_line"])
         for pre, spk in (("sm", "SM"), ("gm", "GM")):   # a 5-digit train number heard in that speaker's own words counts even if the AI did not extract it
             if not v[f"{pre}_train_no"]:
-                five = [d for d in digits_in(spk_text(c, spk)) if len(d) == 5]
+                five = [d for d in digits_in(spk_text(c, spk)) if len(d) == 5 and d not in c["pn_fix_src"]]
                 if five: v[f"{pre}_train_no"] = five[0]
         v["goods"] = is_goods(c); v["sop"] = 2
         ok_pn, pn_txt = pn_exact(c, v); v["pn_ok"] = ok_pn; v["pn_note"] = pn_txt
@@ -253,9 +256,42 @@ def _open_gates():
             OPEN_ROAD = set()
     return OPEN_ROAD
 
+PN_PHRASES = ["private", "प्राइवेट", "প্রাইভেট", "প্রাইভেটে", "confirmation", "कन्फर्मेशन", "कंफर्मेशन", "কনফার্মেশন", "কনফার্ম", "information", "इन्फॉर्मेशन",
+              "इनफार्मेशन", "ইনফরমেশন", "ইনফর্মেশন", "open number", "ओपन नंबर", "ओपन नम्बर", "ওপেন নম্বর", "ওপেন নাম্বার", "power number", "पावर नंबर",
+              "नंबर लीजिए", "नंबर लिजिए", "नंबर दीजिए", "नंबर लो", "নম্বর নিন", "নাম্বার নিন", "pn ", "p.n"]
+
+def pn_tail_fix(call):
+    """Safety net for private numbers joined with other words by the speech-to-text (decision 01-01-2027).
+    A 4-6 digit number heard right after private-number words is taken as the private number the other side says back
+    when the reply repeats its last 2-3 digits (21459 -> 59), or when it is a 2-3 digit number said twice (8585 -> 85).
+    If the reply does not match at all, the number is marked unsure so the item goes to a reviewer instead of a breach.
+    Sets call['pn_fix'] = {spk: pn}, call['pn_fix_src'] = {heard numbers}, call['pn_unsure'] = {spk: heard}. The transcript is not changed."""
+    fix, src, unsure = {}, set(), {}
+    U = call.get("utterances") or []
+    for i, u in enumerate(U):
+        spk = u.get("speaker")
+        if spk not in ("SM", "GM") or spk in fix: continue
+        t = (u.get("text") or "").translate(DIGIT_MAP); tl = t.lower()
+        pos = min([tl.find(w) for w in PN_PHRASES if w in tl] or [-1])
+        if pos < 0: continue
+        for m in re.finditer(r"\d{4,6}", t[pos:]):
+            x = m.group(0); pn = None
+            replies = [w for w in U[i + 1:i + 4] if w.get("speaker") not in (spk, None)]
+            said = [d for w in replies for d in digits_in(w.get("text", ""))]
+            for y in said:
+                if 2 <= len(y) <= 3 and x.endswith(y): pn = y; break
+            if pn is None and len(x) in (4, 6) and x[:len(x) // 2] == x[len(x) // 2:]:
+                pn = x[:len(x) // 2]
+            if pn is not None:
+                fix[spk] = pn; src.add(x); break
+            if len(x) <= 5 and not any(d == x for d in said):
+                unsure.setdefault(spk, x)
+    call["pn_fix"] = fix; call["pn_fix_src"] = sorted(src); call["pn_unsure"] = {k: v for k, v in unsure.items() if k not in fix}
+    return fix
+
 def _pn_sets(call):
     x = call.get("extracted") or {}
-    excl = {str(n) for n in (x.get("train_number_SM"), x.get("train_number_GM"), x.get("gate_identified"), call.get("gate_mentioned")) if n}
+    excl = {str(n) for n in (x.get("train_number_SM"), x.get("train_number_GM"), x.get("gate_identified"), call.get("gate_mentioned")) if n and str(n) not in (call.get("pn_fix_src") or [])}
     excl |= {e[-3:] for e in excl if len(e) == 5} | {e[-2:] for e in excl if len(e) == 5}
     return pn_numbers(call, excl)
 
@@ -267,7 +303,11 @@ def pn_given(call, spk):
     x = call.get("extracted") or {}; key = "pn_SM_given" if spk == "SM" else "pn_GM_given"
     g = _num(x.get(key)); sm_n, gm_n = _pn_sets(call); own = sm_n if spk == "SM" else gm_n
     n_utt = len(call.get("utterances") or [])
+    f = (call.get("pn_fix") or {}).get(spk)
+    if f and (not g or g == f or g in (call.get("pn_fix_src") or [])): return True, 0.85, f
     if g and (g in own or has_number(call, spk, g)): return True, 0.9, g
+    u = (call.get("pn_unsure") or {}).get(spk)
+    if u and not g: return None, 0.5, u   # a long number after private-number words that the reply does not match: listen
     if own and has_words(call, spk, PN_WORDS): return True, 0.7, sorted(own, key=int)[0]
     if g: return None, 0.5, g          # the AI heard a number but it is not in that speaker's own words: listen
     return False, (0.85 if n_utt > 1 else 0.5), ""
@@ -276,7 +316,11 @@ def pn_repeat(call):
     """(ok, note): every private number given is said back by the other party, with the same digits."""
     x = call.get("extracted") or {}; sm_n, gm_n = _pn_sets(call); probs = []; given = []
     for who, spk, key, rep_key, other in (("SM", "SM", "pn_SM_given", "pn_SM_repeated_as", gm_n), ("Gateman", "GM", "pn_GM_given", "pn_GM_repeated_as", sm_n)):
-        g = _num(x.get(key))
+        g = _num(x.get(key)); f = (call.get("pn_fix") or {}).get(spk)
+        if f and (not g or g == f or g in (call.get("pn_fix_src") or [])):
+            given.append(f)
+            if f not in other: probs.append(f"{who}'s PN {f} not said back")
+            continue
         if not g or not has_number(call, spk, g): continue     # only a number that speaker really said
         given.append(g); rep = _num(x.get(rep_key))
         if rep and rep != g: probs.append(f"{who}'s PN {g} said back as {rep}")
@@ -306,16 +350,20 @@ def evaluate_v3(doc, sop):
     calls = doc.get("calls") or []
     llm = {c["call_id"]: {f["rule_id"]: f for f in (c.get("llm_findings") or c.get("findings") or []) if isinstance(f, dict) and f.get("rule_id")} for c in calls}
     for c in calls:
+        pn_tail_fix(c)
         v = verify(c); typ = c.get("type") or "other"; out = []
+        for pre in ("sm", "gm"):
+            if str(v.get(f"{pre}_train_no") or "") in c["pn_fix_src"]: v[f"{pre}_train_no"] = ""   # a private number heard as a train number
         v["sm_time"] = clock_time(spk_text(c, "SM")); v["gm_time"] = clock_time(spk_text(c, "GM"))
         v["sm_line2"] = bool(v["sm_dir"] or v["sm_line"]); v["gm_line2"] = bool(v["gm_dir"] or v["gm_line"])
         for pre, spk in (("sm", "SM"), ("gm", "GM")):
             if not v[f"{pre}_train_no"]:
-                five = [d for d in digits_in(spk_text(c, spk)) if len(d) == 5]
+                five = [d for d in digits_in(spk_text(c, spk)) if len(d) == 5 and d not in c["pn_fix_src"]]
                 if five: v[f"{pre}_train_no"] = five[0]
         v["goods"] = is_goods(c); v["sop"] = 3
         rep_ok, rep_note = pn_repeat(c); v["pn_repeat_ok"] = rep_ok; v["pn_repeat_note"] = rep_note
-        v["pn_both"] = sorted({n for n in (_num((c.get("extracted") or {}).get("pn_SM_given")), _num((c.get("extracted") or {}).get("pn_GM_given"))) if n}, key=int) or v["pn_both"]
+        _pg = lambda spk, k: (c["pn_fix"].get(spk) if c["pn_fix"].get(spk) and (_num((c.get("extracted") or {}).get(k)) in ("", c["pn_fix"].get(spk)) or _num((c.get("extracted") or {}).get(k)) in c["pn_fix_src"]) else _num((c.get("extracted") or {}).get(k)))
+        v["pn_both"] = sorted({n for n in (_pg("SM", "pn_SM_given"), _pg("GM", "pn_GM_given")) if n}, key=int) or v["pn_both"]
         c["verified"] = v
         def add(rid, ok, conf, t, q, note, setting):
             if rid not in rules or setting == "off": return
