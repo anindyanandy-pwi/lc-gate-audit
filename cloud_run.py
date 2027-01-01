@@ -240,15 +240,38 @@ def apply_fixes(rows, fixes):
     return rows
 
 def merge_exceptions(old, new_rows, done_ids, now_txt):
-    """Keep every decision. Old flags of re-processed files that no longer appear are kept as 'withdrawn', never deleted."""
-    keep = {r["key"]: {k: r.get(k, "") for k in REVIEW_COLS} for r in old}
-    new_keys = {r["key"] for r in new_rows}
-    rows = [r for r in old if r.get("file_id") not in done_ids]
+    """Keep every decision. Old flags of re-processed files that no longer appear are kept as 'withdrawn', never deleted.
+    A decision follows its call by the call's start time, so it stays with the right call when calls are renumbered
+    (e.g. two halves of one call joined into one)."""
+    def sec(t):
+        try: m, s_ = str(t).split(":")[-2:]; return int(m) * 60 + int(s_)
+        except Exception: return None
+    def close(o, n):
+        a, b = sec(o.get("call_start")), sec(n.get("call_start"))
+        return a is None or b is None or abs(a - b) <= 3
+    by_key = {r["key"]: r for r in old}
+    by_rule = {}
     for r in old:
-        if r.get("file_id") in done_ids and r["key"] not in new_keys:
-            r = dict(r); r["status"] = "withdrawn"; r["withdrawn_at"] = r.get("withdrawn_at") or now_txt; rows.append(r)
+        if r.get("file_id") in done_ids: by_rule.setdefault((r.get("file_id"), r.get("rule_id")), []).append(r)
+    rows = [r for r in old if r.get("file_id") not in done_ids]
+    used = set(); out_new = []
     for r in new_rows:
-        r = dict(r); r.update({k: v for k, v in keep.get(r["key"], {}).items() if v and k not in ("auto_fix", "sample_check")}); rows.append(r)
+        o = by_key.get(r["key"])
+        if o is not None and not close(o, r): o = None
+        if o is None:
+            o = next((c for c in by_rule.get((r.get("file_id"), r.get("rule_id")), []) if c["key"] not in used and sec(c.get("call_start")) is not None
+                      and sec(r.get("call_start")) is not None and abs(sec(c.get("call_start")) - sec(r.get("call_start"))) <= 3), None)
+        r = dict(r)
+        if o is not None:
+            used.add(o["key"]); r.update({k: o.get(k, "") for k in REVIEW_COLS if o.get(k, "") and k not in ("auto_fix", "sample_check")})
+        out_new.append(r)
+    new_keys = {r["key"] for r in out_new}
+    for r in old:
+        if r.get("file_id") in done_ids and r["key"] not in used:
+            r = dict(r); r["status"] = "withdrawn"; r["withdrawn_at"] = r.get("withdrawn_at") or now_txt
+            if r["key"] in new_keys: r["key"] += "|old " + now_txt   # its key now belongs to a different call: kept as history under its own key
+            rows.append(r)
+    rows += out_new
     if SOP_TABLE:   # new SOP saved: every item still waiting for review from before its effective date is withdrawn (decision 19-11-2026)
         eff = SOP_TABLE[-1]["effective_from"]
         for r in rows:
