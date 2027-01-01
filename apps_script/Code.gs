@@ -1165,8 +1165,8 @@ function readRegPhoto(token, id, fileId) {
   var c = regCheck_(id), file = DriveApp.getFileById(fileId), blob = file.getBlob();
   var models = String(props_().getProperty('GEMINI_FREE_MODEL') || 'gemini-3.5-flash,gemini-3-flash,gemini-2.5-flash').split(','), res = null, last = '';
   for (var i = 0; i < models.length && !res; i++) {
-    var r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + models[i].trim() + ':generateContent?key=' + encodeURIComponent(key), {
-      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    var r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + models[i].trim() + ':generateContent', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key },
       payload: JSON.stringify({ contents: [{ parts: [{ text: REG_PROMPT }, { inline_data: { mime_type: blob.getContentType(), data: Utilities.base64Encode(blob.getBytes()) } }] }],
                                 generationConfig: { responseMimeType: 'application/json', temperature: 0 } }) });
     var code = r.getResponseCode();
@@ -1294,7 +1294,7 @@ function getRegPhoto(token, fileId) {
 function setFreeAiKey(token, key) {
   var u = need_(token, 'super'); key = String(key || '').trim();
   if (!key) { props_().deleteProperty('GEMINI_FREE_KEY'); return { set: false }; }
-  if (!/^[A-Za-z0-9_\-]{30,60}$/.test(key)) throw new Error('That does not look like a Gemini API key.');
+  if (!/^[A-Za-z0-9_\-.]{30,200}$/.test(key)) throw new Error('That does not look like a Gemini API key.');
   props_().setProperty('GEMINI_FREE_KEY', key);
   logLogin_('free AI key set', u.email, u.name, 'register-photo reading key changed', '');
   return { set: true };
