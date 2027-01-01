@@ -90,26 +90,63 @@ def tsec(t):
     try: m, s_ = str(t).split(":"); return int(m) * 60 + int(s_)
     except Exception: return 0
 
+OVERLAP = 30  # seconds each window runs past its cut, so a call that straddles the cut is heard to its end
+
+def _train(c):
+    x = c.get("extracted") or {}
+    return str(x.get("train_number_SM") or x.get("train_number_GM") or "").strip()
+
+def _merge_into(a, b):
+    """Join call b (the rest of call a, heard in the next window) into a."""
+    last = max([tsec(u.get("t")) for u in a.get("utterances", [])] or [tsec(a.get("start"))])
+    a["utterances"] = a.get("utterances", []) + [u for u in b.get("utterances", []) if tsec(u.get("t")) > last]
+    a["end"] = fmt(max(tsec(a.get("end")), tsec(b.get("end"))))
+    xa, xb = a.setdefault("extracted", {}), b.get("extracted") or {}
+    for k, v in xb.items():
+        if xa.get(k) in (None, "", False, "null") and v not in (None, "", False, "null"): xa[k] = v
+    seen = {(f.get("rule_id"), f.get("t")) for f in a.get("findings") or []}
+    a["findings"] = (a.get("findings") or []) + [f for f in b.get("findings") or [] if (f.get("rule_id"), f.get("t")) not in seen]
+    a["stitched"] = True
+
+def stitch(calls, cuts):
+    """Safety net: join two calls that meet at a window cut when they are the same call split in two
+    (overlapping in time, or same type and train with <=3 s between them)."""
+    out = []
+    for c in sorted(calls, key=lambda c: tsec(c.get("start"))):
+        p = out[-1] if out else None
+        if p is not None:
+            ps, pe, cs = tsec(p.get("start")), tsec(p.get("end")), tsec(c.get("start"))
+            near_cut = any(ps - 2 <= k <= tsec(c.get("end")) + 2 for k in cuts)
+            same = c.get("type") == p.get("type") and _train(c) and _train(c) == _train(p) and cs - pe <= 3
+            if near_cut and (cs < pe or same):
+                _merge_into(p, c); continue
+        out.append(c)
+    for i, c in enumerate(out, 1): c["call_id"] = f"C{i}"
+    return out
+
 def analyse_windowed(wav, segs, dur):
     if dur <= WINDOW + 20: return analyse(wav, segs)
-    pts = [0.0] + split_points(segs, dur) + [dur]; merged = {"language": None, "quality": None, "file_notes": "", "calls": []}; n = 0
+    cuts = split_points(segs, dur); pts = [0.0] + cuts + [dur]
+    merged = {"language": None, "quality": None, "file_notes": "", "calls": []}
     for a, b in zip(pts, pts[1:]):
+        e = min(dur, b + OVERLAP)                      # hear past the cut
         wwav = tname(f"_win_{int(a)}")
-        subprocess.run([FFMPEG, "-v", "fatal", "-y", "-i", str(wav), "-ss", f"{a}", "-t", f"{b - a}", str(wwav)], check=True)
-        wsegs = [{"start": round(s_["start"] - a, 1), "end": round(s_["end"] - a, 1), "text": s_["text"]} for s_ in segs if a <= s_["start"] < b]
+        subprocess.run([FFMPEG, "-v", "fatal", "-y", "-i", str(wav), "-ss", f"{a}", "-t", f"{e - a}", str(wwav)], check=True)
+        wsegs = [{"start": round(s_["start"] - a, 1), "end": round(s_["end"] - a, 1), "text": s_["text"]} for s_ in segs if a <= s_["start"] < e]
         if not wsegs: continue
         d = analyse(wwav, wsegs)
         merged["language"] = merged["language"] or d.get("language"); merged["quality"] = merged["quality"] or d.get("quality")
         merged["file_notes"] = (merged["file_notes"] + " | " + str(d.get("file_notes") or "")).strip(" |")
         for c in d.get("calls", []):
-            n += 1; c["call_id"] = f"C{n}"
+            if e < dur and tsec(c.get("start")) >= b - a: continue   # starts after the cut: the next window hears it in full
             c["start"] = fmt(tsec(c.get("start")) + a); c["end"] = fmt(tsec(c.get("end")) + a)
             for u in c.get("utterances", []): u["t"] = fmt(tsec(u.get("t")) + a)
             for f in c.get("findings", []) or []: f["t"] = fmt(tsec(f.get("t")) + a)
             merged["calls"].append(c)
+    merged["calls"] = stitch(merged["calls"], cuts)
     return merged
 
-def process(src, folder_day=None, drive_id=None, force=False, name=None):
+def process(src, folder_day=None, drive_id=None, force=False, name=None, reuse_stt=False):
     import common; common._TL.bad_json = 0
     src = pathlib.Path(src); fid = file_id(src)
     with IDX_LOCK: idx = load_json(INDEX, {})
@@ -121,13 +158,18 @@ def process(src, folder_day=None, drive_id=None, force=False, name=None):
         save_json(INDEX, idx)
     try:
         wav = to_wav(src, fid); dur = duration(wav)
-        segs = sarvam_transcribe(wav)
+        old = DATA / "calls" / f"{fid}.json"
+        segs = None
+        if reuse_stt and old.exists():          # re-check of the AI step only: keep the speech-to-text already paid for
+            try: segs = json.loads(old.read_text(encoding="utf-8")).get("sarvam") or None
+            except Exception: segs = None
+        if segs is None: segs = sarvam_transcribe(wav)
         diar = analyse_text(segs) if ANALYSIS_MODE == "text" else analyse_windowed(wav, segs, dur)
         ev = diar
         out = {"file_id": fid, "src": str(src), "drive_name": name, "drive_id": drive_id, "station": ident["station"], "gates": ident["gates"],
                "date": str(ident["date"]), "duration": round(dur, 1), "identified": not ident["ambiguous"],
                "language": diar.get("language"), "quality": diar.get("quality"), "file_notes": ev.get("file_notes"), "model": (gemini_info()[0] or "") + (" (flex)" if gemini_info()[1] == "flex" else ""), "tier": gemini_info()[1], "mode": ANALYSIS_MODE, "usage": gemini_info()[2],
-               "sarvam": segs, "calls": diar.get("calls", []), "listen_v": 3, "processed_at": datetime.datetime.now().isoformat(timespec="seconds")}
+               "sarvam": segs, "calls": diar.get("calls", []), "listen_v": 3.1, "processed_at": datetime.datetime.now().isoformat(timespec="seconds")}
         out = evaluate_file(out)
         (DATA / "calls" / f"{fid}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
         with IDX_LOCK:

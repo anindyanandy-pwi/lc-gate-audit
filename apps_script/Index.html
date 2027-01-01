@@ -106,6 +106,7 @@
     <button id="t-st" onclick="tab('st')">Station summary</button>
     <button id="t-rp" onclick="tab('rp')">Reports</button>
     <button id="t-pn" onclick="tab('pn')">PN Register</button>
+    <button id="t-sop" onclick="tab('sop')">SOP</button>
     <button id="t-ad" style="display:none" onclick="tab('ad')">Admin</button>
     <button id="t-se" style="display:none" onclick="tab('se')">Settings</button>
   </nav>
@@ -270,10 +271,10 @@ function reload(keep){
 function tab(t){ TAB = t; render(); window.scrollTo(0, 0); }
 function render(){
   if (!D) return;
-  ['home','rv','au','up','st','rp','pn','ad','se'].forEach(function(x){ var b = $('t-' + x); if (b) b.className = x === TAB ? 'on' : ''; });
+  ['home','rv','au','up','st','rp','pn','sop','ad','se'].forEach(function(x){ var b = $('t-' + x); if (b) b.className = x === TAB ? 'on' : ''; });
   var au = D.files.filter(function(f){ return f.audio_flag === 'unclear' && !f.audio_decision; }).length;
   $('n-au').textContent = au || ''; $('n-au').style.display = au ? '' : 'none';
-  ({home: renderHome, rv: renderReview, au: renderAudio, up: renderUp, st: renderSt, rp: renderReports, pn: renderPn, ad: renderAdmin, se: renderSettings})[TAB]();
+  ({home: renderHome, rv: renderReview, au: renderAudio, up: renderUp, st: renderSt, rp: renderReports, pn: renderPn, sop: renderSopTab, ad: renderAdmin, se: renderSettings})[TAB]();
   setRvCount();
 }
 function isPending(e){ return e.status !== 'withdrawn' && (!e.decision || e.decision === 'listen') && (!e.auto_fix || e.sample_check === 'yes'); }
@@ -958,7 +959,7 @@ function renderAdmin(){
 }
 function drawAdmin(msg){
   var h = (msg ? '<div class="card" style="background:#ecfdf5;border-color:#86efac">' + esc(msg) + '</div>' : '');
-  h += sopCard();
+  h += '<div class="help" style="margin:0 0 10px">The SOP is now on its own SOP tab.</div>';
   h += smGatesCard();
   var lf = LRN.learned.filter(function(f){ return f.status === 'approved'; });
   h += '<div class="card"><h3>Learned fixes in force</h3><div class="help">Approved by the super-admin from repeated "Not a breach" decisions.</div>' + (lf.length ? '<table><tr><th>#</th><th>Rule</th><th>Station / LC</th><th>Reason</th><th>Approved</th></tr>' + lf.map(function(f){
@@ -1096,6 +1097,11 @@ var SOP_LBL = [['Closing – information call (SM tells the gateman to close)', 
 var SOP_OPT = [['required', 'Required (a miss is a breach)'], ['noted', 'Noted only (not counted)'], ['off', 'Not checked']];
 function sopItems(st){ var it = (st && st.version === 3 && st.items) || {}, d = (SOPI && SOPI.defaults) || {}, o = {}; Object.keys(d).forEach(function(k){ o[k] = it[k] || d[k]; }); return o; }
 function optTxt(v){ var o = SOP_OPT.filter(function(x){ return x[0] === v; })[0]; return o ? o[1] : v; }
+function renderSopTab(){
+  $('main').innerHTML = '<div class="loading">Loading&hellip;</div>';
+  api('getSop').then(function(x){ SOPI = x; drawSopTab(); }).catch(function(e){ $('main').innerHTML = '<div class="card empty">' + esc(e.message) + '</div>'; });
+}
+function drawSopTab(){ $('main').innerHTML = sopCard(); }
 function sopCard(){
   var x = SOPI || {}, cur = x.current, st = (cur && cur.settings) || {}, can = x.can_edit, items = sopItems(st);
   var sel = function(k){ return '<select class="sop-i" data-k="' + k + '"' + (can ? '' : ' disabled') + '>' + SOP_OPT.map(function(o){ return '<option value="' + o[0] + '"' + (o[0] === items[k] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'; };
@@ -1117,7 +1123,7 @@ function sopCard(){
 function sopApprovalsCard(){
   var x = SOPI || {}, p = x.pending || [], cur = sopItems((x.current && x.current.settings) || {});
   var h = '<div class="card"><h3>SOP approvals (' + p.length + ')</h3>';
-  if (!p.length) return h + '<div class="help">No SOP change is waiting. Changes you make yourself (Admin tab) are in force at once.</div></div>';
+  if (!p.length) return h + '<div class="help">No SOP change is waiting. Changes you make yourself (SOP tab) are in force at once. Any reviewer or admin can send a change from the SOP tab.</div></div>';
   p.forEach(function(pr){
     var it = sopItems(pr.settings || {}), diff = [];
     SOP_LBL.forEach(function(g){ g[1].forEach(function(i){ if (it[i[0]] !== cur[i[0]]) diff.push('<tr><td>' + esc(i[1]) + '</td><td>' + esc(optTxt(cur[i[0]])) + '</td><td><b>' + esc(optTxt(it[i[0]])) + '</b></td></tr>'); }); });
@@ -1143,7 +1149,7 @@ function saveSop(){
     SOPI = Object.assign(SOPI || {}, x);
     toast(x.approved ? (x.started ? 'Saved. Re-checking the recordings with the new SOP (no AI cost) – about 5 minutes.' : 'Saved. The re-check starts as soon as the running check finishes.')
                      : 'Sent to the super-admin for approval.' + (x.trial_started ? ' A 7-day trial has started.' : ''));
-    TAB = 'ad'; renderAdmin();
+    TAB = 'sop'; renderSopTab();
   }).catch(function(e){ $('sop-e').textContent = e.message; });
 }
 function decideSop(id, ok){

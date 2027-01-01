@@ -90,7 +90,7 @@ function findUser_(email) {
   var u = rows_(USERS).filter(function (r) { return String(r.email).trim().toLowerCase() === email && String(r.active).toLowerCase() !== 'no'; })[0];
   if (email === SUPER) return { email: email, name: (u && u.name) || 'Anindya Nandy', designation: (u && u.designation) || 'SSE/P.Way/Planning', role: 'Admin', super: true, can_edit_sop: true };
   return u ? { email: email, name: u.name, designation: u.designation, role: (u.role === 'Admin' ? 'Admin' : 'Reviewer'), super: false,
-               can_edit_sop: u.role === 'Admin' } : null;
+               can_edit_sop: true } : null;   // every reviewer may propose an SOP change; only the super-admin's approval brings it into force
 }
 
 function requestCode(email, ua) {
@@ -393,15 +393,15 @@ function sopInfo_() {
              return { id: r.id, at: r.at, effective_from: isoDay_(r.effective_from), settings: x, reason: r.reason, by: r.by_name + ', ' + r.by_designation, trial: trials[r.id] || null }; }),
            defaults: SOP3_DEFAULT, relisten: re };
 }
-function getSop(token) { var u = need_(token); var x = sopInfo_(); x.can_edit = u.role === 'Admin'; x.is_super = !!u.super; return x; }
+function getSop(token) { var u = need_(token); var x = sopInfo_(); x.can_edit = true; x.is_super = !!u.super; return x; }
 function cleanSop_(settings) {
   var st = { version: 3, items: {}, goods_exempt: !(settings && settings.goods_exempt === false) };
   SOP_ITEMS.forEach(function (k) { var v = settings && settings.items && settings.items[k]; st.items[k] = { required: 1, noted: 1, off: 1 }[v] ? v : SOP3_DEFAULT[k]; });
   return st;
 }
-/** Admin: save an SOP change. From the super-admin it is in force at once; from any other Admin it waits for the super-admin's approval. */
+/** Any logged-in official: save an SOP change. From the super-admin it is in force at once; from anyone else it waits for the super-admin's approval. */
 function saveSop(token, effIso, settings, reason) {
-  var u = need_(token, true);
+  var u = need_(token);
   effIso = isoDay_(effIso); if (!/^\d{4}-\d{2}-\d{2}$/.test(effIso)) throw new Error('Choose the date from which the new SOP applies.');
   reason = String(reason || '').trim(); if (reason.length < 5) throw new Error('Give the reason / reference for the SOP change.');
   var st = cleanSop_(settings), id = 'P' + Date.now();

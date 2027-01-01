@@ -361,7 +361,9 @@ def to_mp3(wav, out):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--dates"); ap.add_argument("--reevaluate", action="store_true"); ap.add_argument("--coverage-only", action="store_true"); ap.add_argument("--files", default="", help="comma list of file_ids (reevaluate only these)")
     ap.add_argument("--force", action="store_true", help="re-transcribe clips of --dates even if already done")
+    ap.add_argument("--recut", action="store_true", help="long clips of --dates heard again with overlapping windows; saved speech-to-text is reused (Gemini only)")
     a = ap.parse_args()
+    if a.recut: a.force = True
     now = datetime.datetime.now(IST); I = gstore.ids(); sid = gstore.spreadsheet_id()
     gstore.ensure_tabs(sid, ["Exceptions", "Calls", "Files", "Upload position", "Gate x day", "Meta", "Uploads", "Gates", "Learned", "Corrections", "Unmatched", "SOP", "PNCalls"])
     corr = gstore.read_tab(sid, "Corrections")
@@ -398,7 +400,14 @@ def main():
         floor = str(SETTINGS.get("process_from", "2000-01"))
         todo = []
         retry_from = now.date() - datetime.timedelta(days=int(SETTINGS.get("retry_failed_days", 7)))
-        heard_v3 = {r.get("drive_id") for r in old_files if str(r.get("listen_v") or "1").split(".")[0] >= "3"}   # already listened to with the current instructions
+        def _lv(r):
+            try: return float(r.get("listen_v") or 1)
+            except Exception: return 1.0
+        heard_v3 = {r.get("drive_id") for r in old_files if _lv(r) >= (3.1 if a.recut else 3)}   # already listened to with the current instructions
+        if a.recut:   # only clips long enough to have been cut into windows
+            from pipeline import WINDOW
+            short = {r.get("drive_id") for r in old_files if float(r.get("duration_s") or 0) <= WINDOW + 20}
+            heard_v3 |= short
         for x in listing:
             dt = ident_x(x)["date"]; st0 = index.get(x["id"], {}).get("status")
             if a.force and st0 == "done" and x["id"] in heard_v3: continue     # a re-listen run that was cut short goes on where it stopped
@@ -436,8 +445,12 @@ def main():
             local = tmp / f"{i}_{safe_name(x['name'])}"
             try:
                 local.write_bytes(gstore.get_bytes(x["id"], supports_all=True))
+                ofid = index.get(x["id"], {}).get("file_id")
+                if a.recut and ofid:   # bring the saved transcript so its speech-to-text is reused
+                    od = gstore.get_json(I["calls"], f"{ofid}.json", None)
+                    if od: (DATA / "calls" / f"{ofid}.json").write_text(json.dumps(od, ensure_ascii=False), encoding="utf-8")
                 fid, st = process(local, folder_day_from(tuple(p for p in x["rel"].strip("/").split("/") if p)), drive_id=x["id"], name=x["name"],
-                                  force=a.force or x["id"] in recheck)
+                                  force=a.force or x["id"] in recheck, reuse_stt=a.recut)
                 if st in ("done", "skip") and (DATA / "calls" / f"{fid}.json").exists():
                     d = json.loads((DATA / "calls" / f"{fid}.json").read_text(encoding="utf-8")); d["drive_name"] = x["name"]; d["uploaded_at"] = x.get("createdTime")
                     assign_doc(d, x)
@@ -489,7 +502,7 @@ def main():
         if aiw: ai = aiw
         if stop["why"] == "budget":
             print(f"time budget reached after {started[0]} clip(s); the remaining {len(todo) - started[0]} wait for the next run", flush=True)
-            if a.force: pathlib.Path("continue.txt").write_text(a.dates or "")   # re-listen of a date range: the workflow starts the next part itself
+            if a.force: pathlib.Path("continue.txt").write_text(a.dates or ""); pathlib.Path("continue_mode.txt").write_text("recut" if a.recut else "full")   # re-listen of a date range: the workflow starts the next part itself
         prog.update(done=len(processed), current=""); gstore.set_progress(sid, prog)
         # clips finished by an earlier run that was stopped before it updated the register
         in_sheet = {r.get("file_id") for r in old_files}; here = {d["file_id"] for d, _ in processed}

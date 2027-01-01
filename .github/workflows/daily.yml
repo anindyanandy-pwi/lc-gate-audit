@@ -15,7 +15,7 @@ on:
         required: false
         default: ""
       mode:
-        description: "normal (fetch new clips) / export (copy of the register for statistics, saved in the Drive reports folder) / flex-check (tiny test of the cheaper Gemini tier) / reevaluate (re-check stored calls with current rules, no AI cost) / full (re-transcribe the given dates, uses AI credit) / coverage-only / sop-trial (file_id = proposal id: last 7 days checked with a proposed SOP, no AI cost)"
+        description: "normal (fetch new clips) / export (copy of the register for statistics, saved in the Drive reports folder) / flex-check (tiny test of the cheaper Gemini tier) / reevaluate (re-check stored calls with current rules, no AI cost) / full (re-transcribe the given dates, uses AI credit) / recut (long clips of the given dates heard again with overlapping windows, Gemini only) / coverage-only / sop-trial (file_id = proposal id: last 7 days checked with a proposed SOP, no AI cost)"
         required: false
         default: "normal"
 
@@ -55,6 +55,7 @@ jobs:
           if [ -n "$FILES" ]; then ARGS="$ARGS --files $FILES"; fi
           if [ "$MODE" = "coverage-only" ]; then ARGS="$ARGS --coverage-only"; fi
           if [ "$MODE" = "full" ]; then ARGS="$ARGS --force"; fi
+          if [ "$MODE" = "recut" ]; then ARGS="$ARGS --recut"; fi
           if [ "$MODE" = "flex-check" ]; then python flex_check.py; exit 0; fi
           if [ "$MODE" = "export" ]; then python export_dump.py; exit 0; fi
           if [ "$MODE" = "sop-trial" ]; then python sop_trial.py "$FILES"; exit 0; fi
@@ -63,4 +64,4 @@ jobs:
         if: always() && hashFiles('continue.txt') != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run daily.yml --repo "${{ github.repository }}" --ref main -f mode=full -f dates="$(cat continue.txt)" -f file_id=
+        run: gh workflow run daily.yml --repo "${{ github.repository }}" --ref main -f mode="$(cat continue_mode.txt 2>/dev/null || echo full)" -f dates="$(cat continue.txt)" -f file_id=
